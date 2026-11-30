@@ -33,6 +33,20 @@ impl TimerStyle {
     }
 }
 
+/// The kinds of damage number that have a scale of their own, in the order of
+/// `config::DamageFonts::scales`.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum NumberGroup {
+    Normal,
+    Critical,
+    Burst,
+    Effect,
+}
+
+impl NumberGroup {
+    pub const ALL: [NumberGroup; 4] = [Self::Normal, Self::Critical, Self::Burst, Self::Effect];
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum DamageStyle {
     Gradient,
@@ -145,6 +159,7 @@ static DAMAGE_EFFECTS: AtomicBool = AtomicBool::new(false);
 static DAMAGE_COLORS: [AtomicU32; 10] = [const { AtomicU32::new(0xFF_FFFF) }; 10];
 static DAMAGE_STYLE: AtomicU8 = AtomicU8::new(DamageStyle::Gradient as u8);
 static DAMAGE_FONT_SIZE: AtomicU32 = AtomicU32::new(42.0f32.to_bits());
+static DAMAGE_GROUP_SCALES: [AtomicU32; 4] = [const { AtomicU32::new(1.0f32.to_bits()) }; 4];
 static DAMAGE_SCALE: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
 static DAMAGE_DURATION: AtomicU32 = AtomicU32::new(1.2f32.to_bits());
 
@@ -166,7 +181,11 @@ pub fn load(config: &Config) {
         });
         slot.store(color, Ordering::Relaxed);
     }
-    set_damage_font_size(config.damage_numbers.font_size);
+    let fonts = &config.damage_numbers.fonts;
+    set_damage_font_size(fonts.font_size);
+    for (group, scale) in NumberGroup::ALL.into_iter().zip(fonts.scales()) {
+        set_group_scale(group, scale);
+    }
     set_damage_scale(config.damage_numbers.scale);
     set_damage_duration(config.damage_numbers.duration);
     let (target, minimap) = (&config.target, &config.minimap);
@@ -521,6 +540,10 @@ pub fn damage_font_size() -> f32 {
     f32::from_bits(DAMAGE_FONT_SIZE.load(Ordering::Relaxed))
 }
 
+pub fn group_scale(group: NumberGroup) -> f32 {
+    f32::from_bits(DAMAGE_GROUP_SCALES[group as usize].load(Ordering::Relaxed))
+}
+
 pub fn damage_scale() -> f32 {
     f32::from_bits(DAMAGE_SCALE.load(Ordering::Relaxed))
 }
@@ -613,6 +636,27 @@ pub fn set_damage_combo(value: u8) {
 
 pub fn set_damage_font_size(value: f64) {
     DAMAGE_FONT_SIZE.store((value.clamp(8.0, 120.0) as f32).to_bits(), Ordering::Relaxed);
+}
+
+fn set_group_scale(group: NumberGroup, value: f64) {
+    DAMAGE_GROUP_SCALES[group as usize]
+        .store((value.clamp(0.25, 4.0) as f32).to_bits(), Ordering::Relaxed);
+}
+
+pub fn set_normal_scale(value: f64) {
+    set_group_scale(NumberGroup::Normal, value);
+}
+
+pub fn set_critical_scale(value: f64) {
+    set_group_scale(NumberGroup::Critical, value);
+}
+
+pub fn set_burst_scale(value: f64) {
+    set_group_scale(NumberGroup::Burst, value);
+}
+
+pub fn set_effect_scale(value: f64) {
+    set_group_scale(NumberGroup::Effect, value);
 }
 
 pub fn set_damage_scale(value: f64) {

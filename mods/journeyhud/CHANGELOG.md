@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added a font and a size setting for each kind of damage number.
+
 ## [1.7.0] - 2026-11-27
 
 - Added damage numbers for burns and other effect damage on enemies.

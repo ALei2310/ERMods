@@ -1,6 +1,6 @@
 [General]
 # file format version, managed by the mod - don't change
-ConfigVersion = 3
+ConfigVersion = 4
 
 # Key that reloads this file in-game, no restart needed.
 # https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
@@ -29,7 +29,7 @@ HDRGamma = 1.0          # above 1.0 darkens dim colours, below 1.0 lifts them (0
 [Target]
 # The locked-on enemy's health and posture bars.
 Enabled = true
-OffsetX = 0             # Moves the panel away from under the minimap (from the right edge, pixels at 1080p).
+OffsetX = 0             # Moves the panel away from under the minimap, from the right edge.
 OffsetY = 0             # Same, from the top edge. Moved, it stops following the minimap.
 Width = 250             # Bar length in pixels (100 - 1600).
 Scale = 1.0             # Panel size multiplier (0.5 - 3.0).
@@ -51,9 +51,9 @@ EffectTimerStyle = "All"
 [Minimap]
 # Round minimap: other players, your spirits, the locked-on enemy.
 Enabled = true
-OffsetX = 35            # Distance from the right edge, pixels at 1080p (negative moves right).
+OffsetX = 35            # Distance from the right edge (negative moves right).
 OffsetY = 50            # Distance from the top edge. The target panel follows.
-Size = 125              # radius in pixels at 1080p (40 - 200)
+Size = 125              # radius in pixels (40 - 200)
 Scale = 1.0             # size multiplier (0.5 - 3.0)
 Range = 100             # meters from center to rim (20 - 200)
 Rotate = false          # turn with the camera; false keeps north at the top
@@ -93,7 +93,7 @@ EnemyDamage = true      # false hides the enemy damage numbers only (restart nee
 # Your own buildup gauge, moved to the top-left, under the status icons.
 Enabled = true
 Scale = 0.7             # Size, 1 = the game's own (0.5 - 3.0).
-OffsetX = 0             # Moves the gauge from there, to the right (pixels at 1080p).
+OffsetX = 0             # Moves the gauge from there, to the right.
 OffsetY = 0             # Same, down.
 
 
@@ -101,7 +101,7 @@ OffsetY = 0             # Same, down.
 # The game's rune counter, moved to the top right; the minimap moves down if it would cover it.
 Enabled = false
 Scale = 0.7             # Size, 1 = the game's own (0.3 - 1.5).
-OffsetX = 35            # Distance from the right edge, pixels at 1080p.
+OffsetX = 35            # Distance from the right edge.
 OffsetY = 20            # Distance from the top edge.
 
 
@@ -110,10 +110,19 @@ OffsetY = 20            # Distance from the top edge.
 Enabled = true
 Scale = 1.0             # Text size multiplier (0.5 - 3.0).
 Duration = 1.0          # Seconds on screen (0.4 - 10.0).
-FontSize = 42           # Size of a plain hit; CRIT and bursts are twice that, effect ticks half.
 Style = "Gradient"      # "Gradient" = one number, the type colors stacked; "Split" = a number per type.
 Combo = true            # Hits in quick succession grow one number, with a counter of the hits (x3).
 EffectDamage = true     # Numbers for damage that is not from your hits: ailments, burns, other effects.
+
+
+[DamageNumbers.Fonts]
+# Number size = FontSize x Scale x the scale of its group (0.25 - 4.0).
+FontSize = 42           # Base size (8 - 120).
+FontFile = "impact.ttf" # In the Windows Fonts folder, or a full path (restart needed).
+NormalScale = 1.0       # Plain hits.
+CriticalScale = 2.0     # Critical hits.
+BurstScale = 2.0        # Bleed and frostbite bursts.
+EffectScale = 0.5       # Poison, scarlet rot, burn and other ticks.
 
 
 [DamageNumbers.Colors]

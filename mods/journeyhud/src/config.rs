@@ -16,7 +16,12 @@ pub const TEMPLATE: &str = include_str!("../JourneyHUD.toml");
 
 /// Format migration steps for `General.ConfigVersion`. Append only - a released step must
 /// never change.
-const STEPS: &[Step] = &[v1_to_v2, v2_to_v3];
+const STEPS: &[Step] = &[v1_to_v2, v2_to_v3, v3_to_v4];
+
+/// 3 -> 4: the damage numbers' sizes and font have their own section.
+fn v3_to_v4(doc: &mut DocumentMut, template: &DocumentMut) {
+    rename_key(doc, template, "DamageNumbers.FontSize", "DamageNumbers.Fonts.FontSize");
+}
 
 /// 2 -> 3: `Player.Effects` is `Player.EffectTimer`, apart from `Target.Effects`; the buildup
 /// gauge has its own section.
@@ -64,10 +69,28 @@ pub struct DamageNumbers {
     pub style: String,
     pub combo: bool,
     pub effect_damage: bool,
-    pub font_size: f64,
     pub scale: f64,
     pub duration: f64,
+    pub fonts: DamageFonts,
     pub colors: DamageColors,
+}
+
+#[derive(Deserialize, Serialize, Default, Debug, Clone, PartialEq)]
+#[serde(default, deny_unknown_fields, rename_all = "PascalCase")]
+pub struct DamageFonts {
+    pub font_size: f64,
+    pub font_file: String,
+    pub normal_scale: f64,
+    pub critical_scale: f64,
+    pub burst_scale: f64,
+    pub effect_scale: f64,
+}
+
+impl DamageFonts {
+    /// In the order of `settings::NumberGroup`.
+    pub fn scales(&self) -> [f64; 4] {
+        [self.normal_scale, self.critical_scale, self.burst_scale, self.effect_scale]
+    }
 }
 
 #[derive(Deserialize, Serialize, Default, Debug, Clone, PartialEq)]
@@ -342,7 +365,7 @@ TargetOffsetY = -7
         let config = loaded.get();
         let text = std::fs::read_to_string(&path).unwrap();
         let _ = std::fs::remove_file(&path);
-        assert_eq!(report.migrated, Some((1, 3)));
+        assert_eq!(report.migrated, Some((1, 4)));
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
         assert_eq!((config.minimap.offset_x, config.minimap.offset_y), (300, 90));
         assert_eq!((config.target.offset_x, config.target.offset_y), (5, -7));
@@ -367,11 +390,32 @@ Scale = 1.5
             TomlConfig::<Config>::load_or_create(&path.to_string_lossy(), TEMPLATE, MIGRATION);
         let config = loaded.get();
         let _ = std::fs::remove_file(&path);
-        assert_eq!(report.migrated, Some((2, 3)));
+        assert_eq!(report.migrated, Some((2, 4)));
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
         assert!(!config.player.effect_timer);
         assert!(!config.hud.buildup.enabled);
         assert_eq!(config.hud.buildup.scale, 1.5);
+    }
+
+    /// A version 3 file keeps the player's damage number size.
+    #[test]
+    fn version_3_font_size_moves_to_the_fonts_section() {
+        let old = "[General]
+ConfigVersion = 3
+
+[DamageNumbers]
+FontSize = 30
+";
+        let path =
+            std::env::temp_dir().join(format!("journeyhud_migrate3_{}.toml", std::process::id()));
+        std::fs::write(&path, old).unwrap();
+        let (loaded, report) =
+            TomlConfig::<Config>::load_or_create(&path.to_string_lossy(), TEMPLATE, MIGRATION);
+        let config = loaded.get();
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(report.migrated, Some((3, 4)));
+        assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+        assert_eq!(config.damage_numbers.fonts.font_size, 30.0);
     }
 
     #[test]

@@ -56,7 +56,23 @@
   },
   "damage_font_size": {
     "label": "Number size",
-    "help": "Size of a plain hit at 1080p. Critical hits and bursts are twice that."
+    "help": "Base size of the numbers. Each group multiplies it."
+  },
+  "damage_normal_scale": {
+    "label": "Plain hit scale",
+    "help": "Size of your plain hits, times Number size."
+  },
+  "damage_critical_scale": {
+    "label": "Critical hit scale",
+    "help": "Size of critical hits, times Number size."
+  },
+  "damage_burst_scale": {
+    "label": "Burst scale",
+    "help": "Size of the bursts of bleed and frostbite, times Number size."
+  },
+  "damage_effect_scale": {
+    "label": "Effect tick scale",
+    "help": "Size of the ticks of poison, scarlet rot, burns and other effects, times Number size."
   },
   "damage_scale": {
     "label": "Number scale",

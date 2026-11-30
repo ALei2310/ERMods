@@ -126,8 +126,7 @@ sum in the color of that effect.
 
 ## Drawing
 
-Size is `FontSize` (42 px at 1080p) times `Scale`; CRIT and bursts are twice that, effect ticks half, the hit counter 0.4, in Impact (loaded from the Windows fonts folder,
-the default font when it is absent), and grows or shrinks with the distance from the camera, full size at 15 m,
+Size is `Fonts.FontSize` (42 px at 1080p) times `Scale` times the scale of the number's group (`NormalScale` 1, `CriticalScale` 2, `BurstScale` 2, `EffectScale` 0.5), the hit counter 0.4 of the base size, in `Fonts.FontFile` (a file of the Windows fonts folder, Impact by default and when the file is not found, the default font when Impact is absent; loaded once at start, so a change needs a restart), and grows or shrinks with the distance from the camera, full size at 15 m,
 between three quarters and one and a half times (a burst never gets smaller than full size). Each number shrinks to 40% while it falls and fades out; a CRIT or a burst stays twice as long.
 
 The frame task owns popup lifetimes and hands copied data (popups, camera) to the render thread, which never

@@ -92,12 +92,40 @@ static DAMAGE_COMBO: Setting = Setting {
     apply: Some(settings::set_damage_combo),
 };
 static DAMAGE_FONT_SIZE: NumberSetting = NumberSetting::whole(
-    "DamageNumbers.FontSize",
+    "DamageNumbers.Fonts.FontSize",
     8.0,
     120.0,
     Some(settings::set_damage_font_size),
 )
 .stepped(1.0);
+static DAMAGE_NORMAL_SCALE: NumberSetting = NumberSetting::new(
+    "DamageNumbers.Fonts.NormalScale",
+    0.25,
+    4.0,
+    Some(settings::set_normal_scale),
+)
+.stepped(0.05);
+static DAMAGE_CRITICAL_SCALE: NumberSetting = NumberSetting::new(
+    "DamageNumbers.Fonts.CriticalScale",
+    0.25,
+    4.0,
+    Some(settings::set_critical_scale),
+)
+.stepped(0.05);
+static DAMAGE_BURST_SCALE: NumberSetting = NumberSetting::new(
+    "DamageNumbers.Fonts.BurstScale",
+    0.25,
+    4.0,
+    Some(settings::set_burst_scale),
+)
+.stepped(0.05);
+static DAMAGE_EFFECT_SCALE: NumberSetting = NumberSetting::new(
+    "DamageNumbers.Fonts.EffectScale",
+    0.25,
+    4.0,
+    Some(settings::set_effect_scale),
+)
+.stepped(0.05);
 static DAMAGE_SCALE: NumberSetting =
     NumberSetting::new("DamageNumbers.Scale", 0.5, 3.0, Some(settings::set_damage_scale))
         .stepped(0.1);
@@ -436,7 +464,35 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
         &t("damage_font_size.label"),
         &t("damage_font_size.help"),
         &DAMAGE_FONT_SIZE,
-        || config::get().damage_numbers.font_size,
+        || config::get().damage_numbers.fonts.font_size,
+    )?;
+    b.number(
+        damage,
+        &t("damage_normal_scale.label"),
+        &t("damage_normal_scale.help"),
+        &DAMAGE_NORMAL_SCALE,
+        || config::get().damage_numbers.fonts.normal_scale,
+    )?;
+    b.number(
+        damage,
+        &t("damage_critical_scale.label"),
+        &t("damage_critical_scale.help"),
+        &DAMAGE_CRITICAL_SCALE,
+        || config::get().damage_numbers.fonts.critical_scale,
+    )?;
+    b.number(
+        damage,
+        &t("damage_burst_scale.label"),
+        &t("damage_burst_scale.help"),
+        &DAMAGE_BURST_SCALE,
+        || config::get().damage_numbers.fonts.burst_scale,
+    )?;
+    b.number(
+        damage,
+        &t("damage_effect_scale.label"),
+        &t("damage_effect_scale.help"),
+        &DAMAGE_EFFECT_SCALE,
+        || config::get().damage_numbers.fonts.effect_scale,
     )?;
     b.number(damage, &t("damage_scale.label"), &t("damage_scale.help"), &DAMAGE_SCALE, || {
         config::get().damage_numbers.scale
@@ -710,6 +766,10 @@ mod tests {
             &MINIMAP_SIZE,
             &MINIMAP_SCALE,
             &DAMAGE_FONT_SIZE,
+            &DAMAGE_NORMAL_SCALE,
+            &DAMAGE_CRITICAL_SCALE,
+            &DAMAGE_BURST_SCALE,
+            &DAMAGE_EFFECT_SCALE,
             &DAMAGE_SCALE,
             &DAMAGE_DURATION,
             &TARGET_OFFSET_X,

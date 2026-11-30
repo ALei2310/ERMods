@@ -56,7 +56,23 @@
   },
   "damage_font_size": {
     "label": "Cỡ số",
-    "help": "Cỡ chữ của một đòn thường ở 1080p. Đòn chí mạng và sát thương nổ gấp đôi."
+    "help": "Cỡ chữ nền của số. Mỗi nhóm nhân thêm hệ số riêng."
+  },
+  "damage_normal_scale": {
+    "label": "Tỉ lệ đòn thường",
+    "help": "Cỡ số của đòn đánh thường, nhân với Cỡ số."
+  },
+  "damage_critical_scale": {
+    "label": "Tỉ lệ đòn chí mạng",
+    "help": "Cỡ số của đòn chí mạng, nhân với Cỡ số."
+  },
+  "damage_burst_scale": {
+    "label": "Tỉ lệ sát thương nổ",
+    "help": "Cỡ số của sát thương nổ chảy máu và băng, nhân với Cỡ số."
+  },
+  "damage_effect_scale": {
+    "label": "Tỉ lệ số hiệu ứng",
+    "help": "Cỡ số của từng tick độc, thối rữa, sát thương đốt và các hiệu ứng khác, nhân với Cỡ số."
   },
   "damage_scale": {
     "label": "Tỉ lệ số",

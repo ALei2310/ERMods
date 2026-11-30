@@ -11,11 +11,10 @@ use shared::memscan;
 
 use super::effects::{EffectTick, NOBODY};
 use super::probe::{Event, position};
+use crate::settings::NumberGroup;
 use crate::{settings, target, text};
 
-/// Sizes as multiples of the `FontSize` setting: a critical hit or a burst, a DoT tick, the hit counter.
-const CRIT_SIZE: f32 = 2.0;
-const DOT_SIZE: f32 = 0.5;
+/// The size of the hit counter as a multiple of the base font size.
 const COMBO_SIZE: f32 = 0.4;
 /// A number falls this far (1080p pixels) over its life while it shrinks by this fraction.
 const FALL_PX: f32 = 85.0;
@@ -154,6 +153,18 @@ impl Popup {
 
     fn burst(&self) -> bool {
         matches!(self.kind, Kind::Bleed | Kind::Frost)
+    }
+
+    fn group(&self) -> NumberGroup {
+        if self.critical {
+            NumberGroup::Critical
+        } else if self.burst() {
+            NumberGroup::Burst
+        } else if self.dot {
+            NumberGroup::Effect
+        } else {
+            NumberGroup::Normal
+        }
     }
 
     fn life(&self) -> f32 {
@@ -565,10 +576,24 @@ unsafe impl Send for NumberFont {}
 // SAFETY: as above.
 unsafe impl Sync for NumberFont {}
 
-/// Impact, the font the numbers read best in; it ships with Windows, not with the game.
-pub fn load_font(ctx: &mut Context) -> Option<NumberFont> {
+/// Impact reads best for numbers; it ships with Windows, not with the game.
+const DEFAULT_FONT: &str = "impact.ttf";
+
+fn read_font(file: &str) -> Option<Vec<u8>> {
     let root = std::env::var_os("SystemRoot")?;
-    let data = std::fs::read(std::path::Path::new(&root).join("Fonts").join("impact.ttf")).ok()?;
+    // `join` replaces the Fonts folder when `file` is a full path.
+    std::fs::read(std::path::Path::new(&root).join("Fonts").join(file)).ok()
+}
+
+/// The font of `DamageNumbers.Fonts.FontFile`, else Impact.
+pub fn load_font(ctx: &mut Context) -> Option<NumberFont> {
+    let file = crate::config::get().damage_numbers.fonts.font_file.trim().to_owned();
+    let data = read_font(&file).or_else(|| {
+        shared::logger::warn(&format!(
+            "Damage numbers: font \"{file}\" not found, using {DEFAULT_FONT}"
+        ));
+        read_font(DEFAULT_FONT)
+    })?;
     let fonts = ctx.fonts();
     fonts.add_font(&[FontSource::DefaultFontData { config: None }]);
     let font = FontSource::TtfData { data: &data, size_pixels: FONT_PX, config: None };
@@ -675,14 +700,7 @@ pub fn draw(
         pos[1] += FALL_PX * t * t * scale;
         let unit =
             settings::damage_font_size() * scale * (1.0 - SHRINK * t) * (1.0 + POP_SCALE * pulse);
-        let em = unit
-            * if popup.critical || popup.burst() {
-                CRIT_SIZE
-            } else if popup.dot {
-                DOT_SIZE
-            } else {
-                1.0
-            };
+        let em = unit * settings::group_scale(popup.group());
         let marked = popup.critical || popup.burst();
         let label = popup.label;
         let size = text::measure(ui, &label, em);
