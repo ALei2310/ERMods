@@ -139,6 +139,13 @@ Rot = "#d74b4b"
 Burn = "#383333"        # Black Flame, Soul Burn, Destined Death and other burns of yours.
 
 
+[LockOn]
+# Lock on to characters that are not enemies.
+Spirits = false         # Your summoned spirits.
+FriendlyNPCs = false    # Merchants and other friendly characters.
+HostileNPCs = false     # Quest characters of the game's hostile NPC team.
+
+
 [Logging]
 # Write a log file next to the DLL, for troubleshooting.
 LogFile = true

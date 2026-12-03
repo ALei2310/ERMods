@@ -4,6 +4,7 @@ mod config;
 mod damage;
 mod drag;
 mod hud;
+mod lock_on_allies;
 mod map;
 mod menu;
 mod radar;
@@ -58,6 +59,7 @@ pub unsafe extern "C" fn DllMain(hmodule: u64, reason: u32) -> bool {
         state_icons::install_gauge();
         hud::movie::install();
         hud::rune_counter::install();
+        lock_on_allies::install();
         // The overlay hooks the game's DX12 swap chain; other mods and overlays hook it too, so
         // `LoadDelay` can hold this back (its own thread: the rest of the mod does not wait).
         match config::get().general.load_delay {

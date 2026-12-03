@@ -60,6 +60,17 @@ pub struct Config {
     pub rendering: Rendering,
     pub logging: Logging,
     pub damage_numbers: DamageNumbers,
+    pub lock_on: LockOn,
+}
+
+#[derive(Deserialize, Serialize, Default, Debug, Clone, PartialEq)]
+#[serde(default, deny_unknown_fields, rename_all = "PascalCase")]
+pub struct LockOn {
+    pub spirits: bool,
+    #[serde(rename = "FriendlyNPCs")]
+    pub friendly_npcs: bool,
+    #[serde(rename = "HostileNPCs")]
+    pub hostile_npcs: bool,
 }
 
 #[derive(Deserialize, Serialize, Default, Debug, Clone, PartialEq)]

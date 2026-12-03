@@ -139,6 +139,18 @@
     "label": "Phím dời bố cục",
     "help": "Cho kéo minimap và thanh mục tiêu bằng chuột. Để trống là không dùng phím."
   },
+  "lock_spirits": {
+    "label": "Khoá vào spirit",
+    "help": "Cho phép khoá mục tiêu vào spirit của bạn, để panel hiện máu và hiệu ứng của chúng."
+  },
+  "lock_friendly_npcs": {
+    "label": "Khoá vào NPC thân thiện",
+    "help": "Cho phép khoá mục tiêu vào thương nhân và các nhân vật thân thiện khác."
+  },
+  "lock_hostile_npcs": {
+    "label": "Khoá vào NPC nhiệm vụ",
+    "help": "Cho phép khoá mục tiêu vào các nhân vật nhiệm vụ thuộc phe NPC thù địch của game."
+  },
   "effects_player": {
     "label": "Hiệu ứng của bạn",
     "help": "Hiện thời gian còn lại của các hiệu ứng của bạn dưới hàng icon trạng thái của game."

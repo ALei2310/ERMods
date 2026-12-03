@@ -165,6 +165,7 @@ static DAMAGE_DURATION: AtomicU32 = AtomicU32::new(1.2f32.to_bits());
 
 /// Takes every setting from the loaded config.
 pub fn load(config: &Config) {
+    crate::lock_on_allies::set_teams(&config.lock_on);
     set_damage_numbers(config.damage_numbers.enabled as u8);
     set_damage_combo(config.damage_numbers.combo as u8);
     set_damage_effects(config.damage_numbers.effect_damage as u8);

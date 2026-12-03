@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! Journey HUD                -> four pages:
-//!   Target panel             -> Target bar on/off, Health numbers on/off, Status buildup on/off, Effects on/off (target, you), Shared icon timers choice,
+//!   Target panel             -> Target bar on/off, Health numbers on/off, Status buildup on/off, Effects on/off (target, you), Lock on to spirits and NPCs on/off, Shared icon timers choice,
 //!                               Bar length slider, Size stepped, Right margin slider, Top margin slider
 //!   Minimap                  -> Minimap on/off, Map, Graces, Points, Beacons, Map for Goblins,
 //!                               Co-op players, Spirits, Enemies, Full map, Clock, Deaths, Trail, Compass, Turn with
@@ -23,8 +23,8 @@ use std::sync::OnceLock;
 use shared::i18n::Catalog;
 use shared::menu::{self, ColorSetting, MenuBuilder, NumberSetting, Setting, TextSetting};
 
-use crate::config;
 use crate::settings;
+use crate::{config, lock_on_allies};
 
 static ENABLED: Setting = Setting {
     key: "Target.Enabled",
@@ -40,6 +40,21 @@ static BOSS_BAR: Setting = Setting {
     key: "Target.BossBar",
     format: menu::format_bool,
     apply: Some(settings::set_boss_bar),
+};
+static LOCK_SPIRITS: Setting = Setting {
+    key: "LockOn.Spirits",
+    format: menu::format_bool,
+    apply: Some(lock_on_allies::set_spirits),
+};
+static LOCK_FRIENDLY_NPCS: Setting = Setting {
+    key: "LockOn.FriendlyNPCs",
+    format: menu::format_bool,
+    apply: Some(lock_on_allies::set_friendly_npcs),
+};
+static LOCK_HOSTILE_NPCS: Setting = Setting {
+    key: "LockOn.HostileNPCs",
+    format: menu::format_bool,
+    apply: Some(lock_on_allies::set_hostile_npcs),
 };
 static ENEMY_HP_BAR: Setting = Setting {
     key: "HUD.EnemyHPBar",
@@ -377,6 +392,23 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
     b.toggle(target, &t("weak_effects.label"), &t("weak_effects.help"), &WEAK_EFFECTS, || {
         config::get().target.weak_effects as u8
     })?;
+    b.toggle(target, &t("lock_spirits.label"), &t("lock_spirits.help"), &LOCK_SPIRITS, || {
+        config::get().lock_on.spirits as u8
+    })?;
+    b.toggle(
+        target,
+        &t("lock_friendly_npcs.label"),
+        &t("lock_friendly_npcs.help"),
+        &LOCK_FRIENDLY_NPCS,
+        || config::get().lock_on.friendly_npcs as u8,
+    )?;
+    b.toggle(
+        target,
+        &t("lock_hostile_npcs.label"),
+        &t("lock_hostile_npcs.help"),
+        &LOCK_HOSTILE_NPCS,
+        || config::get().lock_on.hostile_npcs as u8,
+    )?;
     b.toggle(
         target,
         &t("effects_player.label"),
@@ -733,6 +765,9 @@ mod tests {
             &EFFECTS_TARGET,
             &WEAK_DAMAGE,
             &WEAK_EFFECTS,
+            &LOCK_SPIRITS,
+            &LOCK_FRIENDLY_NPCS,
+            &LOCK_HOSTILE_NPCS,
             &DAMAGE_NUMBERS,
             &DAMAGE_EFFECTS,
             &DAMAGE_COMBO,

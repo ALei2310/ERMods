@@ -139,6 +139,18 @@
     "label": "Move layout key",
     "help": "Lets you drag the minimap and the target bar with the mouse. Empty means no key."
   },
+  "lock_spirits": {
+    "label": "Lock on to spirits",
+    "help": "Lets the lock-on pick your summoned spirits, so the panel shows their health and effects."
+  },
+  "lock_friendly_npcs": {
+    "label": "Lock on to friendly NPCs",
+    "help": "Lets the lock-on pick merchants and other friendly characters."
+  },
+  "lock_hostile_npcs": {
+    "label": "Lock on to quest NPCs",
+    "help": "Lets the lock-on pick the quest characters of the game's hostile NPC team."
+  },
   "effects_player": {
     "label": "Your effects",
     "help": "Show the time left of your own effects under the game's status icons."
