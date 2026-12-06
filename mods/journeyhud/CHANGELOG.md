@@ -4,6 +4,7 @@
 
 - Added an option to lock on to NPCs.
 - Added a font and a size setting for each kind of damage number.
+- Fixed the target icons missing when the minimap is off.
 
 ## [1.7.0] - 2026-11-27
 

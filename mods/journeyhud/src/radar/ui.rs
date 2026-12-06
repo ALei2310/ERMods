@@ -106,8 +106,6 @@ pub struct Radar {
     yaw: Option<f32>,
     /// The camera's directions on the ground, last good ones.
     camera: ([f32; 2], [f32; 2]),
-    /// Whether the last frame was normal play (no menu changing the HUD, no fade).
-    in_control: bool,
     /// 0 to 1: how far the column has closed up over a minimap hidden by an option.
     collapsed: f32,
     /// Where the player has been, oldest first, in `trail_space`.
@@ -121,7 +119,6 @@ impl Default for Radar {
             alpha: 0.0,
             yaw: None,
             camera: ([1.0, 0.0], [0.0, 1.0]),
-            in_control: false,
             collapsed: 0.0,
             trail: VecDeque::new(),
             trail_space: 0,
@@ -169,11 +166,6 @@ impl Radar {
         }
     }
 
-    /// Whether the last frame was normal play: the time to upload textures.
-    pub fn in_control(&self) -> bool {
-        self.in_control
-    }
-
     /// Draws the minimap for `snapshot` (`None` = nothing to show, fades out). `layer` holds
     /// the world map and the game's icons; the map is drawn under the marks when `show_map`
     /// is set and the layer has a window for where the player is.
@@ -187,7 +179,6 @@ impl Radar {
     ) {
         let dt = ui.io().delta_time;
         let in_control = snapshot.is_some_and(|s| s.hud_visible && !s.in_cutscene && s.fade < 0.05);
-        self.in_control = in_control;
         let hidden = snapshot.is_some_and(|s| {
             (settings::minimap_hide_in_caves() && s.in_cave)
                 || (settings::minimap_hide_at_roundtable() && s.at_roundtable)

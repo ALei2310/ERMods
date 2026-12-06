@@ -274,7 +274,7 @@ impl ImguiRenderLoop for HudRenderLoop {
         ctx.io_mut().font_global_scale = (self.area[3] / BASE_HEIGHT * FONT_SCALE).max(0.85);
         // hudhook uploads on the game's queue and waits for the GPU; on loading screens that
         // queue can be waiting on the game, so only upload in normal play.
-        if self.radar.in_control() {
+        if radar::in_control() {
             // Started only now, not at launch: reading the archives takes a few hundred MB and some
             // seconds of disk and CPU, which the game does not need to compete with while it starts.
             if self.map.is_none() {
