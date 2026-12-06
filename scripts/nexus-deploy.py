@@ -33,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / ".local" / "manifest.json"
+VERSIONS = ROOT / "version.json"
 API ="https://api.nexusmods.com"
 USER_AGENT = "ermods-deploy"
 
