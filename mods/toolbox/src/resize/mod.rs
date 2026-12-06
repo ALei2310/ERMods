@@ -2,6 +2,7 @@
 //! `geometry.rs` the size math. `docs/resize_approach.md`.
 
 mod geometry;
+pub mod graphics_config;
 pub mod resolution_list;
 mod window;
 

@@ -91,5 +91,9 @@ Question: why does a window set to 2560x1080 still render at 1920x1080, stretche
 - **Confirmed** (in game, 2.7.2.0, 2560x1600 screen): with `Width = 2560`, `Height = 1080` the game renders at that
   size, the picture is not stretched and the minimap is round. The mod that moves the HUD to the edges for 21:9
   depends on the game's own resolution, so this is what makes it usable on a screen that has no such mode.
+- With both keys set, `src/resize/graphics_config.rs` also writes them into `Resolution-WindowScreenWidth` /
+  `Resolution-WindowScreenHeight` of `%APPDATA%\EldenRing\GraphicsConfig.xml` (UTF-16 LE, no byte order mark,
+  kept as it is) before the other features start. Whether the game has read the file by then is not verified: if it
+  has, the size applies from the next launch.
 - Limit: the table is patched once at start-up, before the game builds its list; a restart is needed after changing
   `Width` / `Height`.

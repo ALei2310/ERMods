@@ -60,7 +60,8 @@ Resizable = true
 # 0 = keep the game's own size. Set only one to have the other follow the
 # aspect ratio below. With both set, the size is also added to the game's
 # resolution list (restart needed), so the game renders at it; the list only
-# has 16:9 sizes, so this is how to get 21:9 or 32:9.
+# has 16:9 sizes, so this is how to get 21:9 or 32:9. With both set, the size is
+# also written to the game's GraphicsConfig.xml (%APPDATA%\EldenRing).
 # 320 x 180
 # 480 x 270
 Width = 0

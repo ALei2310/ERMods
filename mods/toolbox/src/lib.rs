@@ -44,6 +44,7 @@ pub unsafe extern "C" fn DllMain(hmodule: u64, reason: u32) -> bool {
         // `run()`, one line here, one section in Toolbox.toml (and a widget in
         // `ui.rs` if it should appear in the GUI).
         // First: the game builds its resolution list while the window opens.
+        resize::graphics_config::run();
         std::thread::spawn(resize::resolution_list::run);
         std::thread::spawn(map_anywhere::run);
         std::thread::spawn(torrent_anywhere::run);
