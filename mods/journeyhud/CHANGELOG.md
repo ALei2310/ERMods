@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-06
+
 - Added an option to lock on to NPCs.
 - Added a red warning when a status buildup bar is nearly full.
 - Added a font and a size setting for each kind of damage number.
