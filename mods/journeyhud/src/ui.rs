@@ -154,6 +154,16 @@ const TRAIL_DRAIN: f32 = 0.6;
 // whose bottom edge fades toward the tan line, a mustard block for health
 // just lost with a thin cream divider, a near-black track and one tan line
 // under the bar with a small ornament at each end. No frame around the bar.
+const BUILDUP_WARNING_COLOR: [f32; 4] = [1.0, 0.12, 0.08, 1.0];
+/// The game's frame of a gauge, measured on a screenshot at gauge size 3 (the movie's numbers gave a
+/// frame 4 px too short at each end and 2 px too low there): the lines' centers above and below
+/// the middle of the gauge, the caps' centers right of the clip's origin and left of its right end.
+/// Full size, 1080p.
+const GAUGE_FRAME_TOP: f32 = -7.9;
+const GAUGE_FRAME_BOTTOM: f32 = 6.25;
+const GAUGE_FRAME_LEFT: f32 = 3.6;
+const GAUGE_FRAME_RIGHT_GAP: f32 = 2.2;
+const BUILDUP_WARNING_HZ: f64 = 2.0;
 const TRACK: [f32; 4] = [0.03, 0.04, 0.04, 0.80];
 const LINE_COLOR: [f32; 4] = [0.59, 0.56, 0.45, 1.0];
 const HP_CORE: [f32; 4] = [0.33, 0.04, 0.03, 1.0];
@@ -362,6 +372,13 @@ impl ImguiRenderLoop for HudRenderLoop {
         };
         if self.panel_alpha > 0.01 && settings::effects_player() {
             draw_icon_times(ui, &target::own_effects_now(), self.icons_alpha, &layout);
+        }
+        if self.panel_alpha > 0.01
+            && !hidden
+            && settings::player_buildup()
+            && settings::buildup_warning()
+        {
+            draw_buildup_warning(ui, &layout);
         }
         if self.drag.on() {
             let target = target_rect(&right_group(&self.area, self.edge), self.s, layout.width);
@@ -943,6 +960,39 @@ pub fn gauge_rect(area: &[f32; 4], edge: f32) -> [f32; 4] {
     ]
 }
 
+/// The game's frame (`BarWaku`) tinted red and flashing on the bar of each of the player's buildup
+/// gauges that is filled to `HUD.Buildup.WarnAt`, over the frame the gauge has.
+fn draw_buildup_warning(ui: &Ui, layout: &Layout) {
+    let Some(textures) = layout.textures else {
+        return;
+    };
+    let k = layout.area[3] / BASE_HEIGHT * crate::settings::player_scale();
+    let [x, y, _, h] = gauge_rect(&layout.area, layout.edge);
+    // The clip's origin: its right end is `GAUGE_RIGHT` from it, its middle is the middle of the gauge.
+    let origin_x = x + (crate::state_icons::GAUGE_WIDTH - crate::state_icons::GAUGE_RIGHT) * k;
+    let warn_at = crate::settings::buildup_warn_at();
+    let pulse = 0.5 + 0.5 * (ui.time() * std::f64::consts::TAU * BUILDUP_WARNING_HZ).sin() as f32;
+    let tint = fade(fade_by(BUILDUP_WARNING_COLOR, 0.3 + 0.7 * pulse));
+    let draw = ui.get_foreground_draw_list();
+    for index in 0..crate::state_icons::GAUGE_COUNT {
+        let Some(fill) = crate::state_icons::gauge_fill(index) else { continue };
+        if fill < warn_at {
+            continue;
+        }
+        let drop = crate::state_icons::gauge_drop(index, crate::settings::player_scale())
+            * layout.area[3]
+            / BASE_HEIGHT;
+        let middle = y + drop + h / 2.0;
+        let bar = [
+            origin_x + GAUGE_FRAME_LEFT * k,
+            origin_x + (crate::state_icons::GAUGE_RIGHT - GAUGE_FRAME_RIGHT_GAP) * k,
+            middle + GAUGE_FRAME_TOP * k,
+            middle + GAUGE_FRAME_BOTTOM * k,
+        ];
+        textured_frame(&draw, bar, k, textures, true, tint);
+    }
+}
+
 /// The time left as `24s`, or `1:30` from a minute on.
 fn effect_time(left: f32) -> String {
     let seconds = left.max(0.0).ceil() as u32;
@@ -1268,7 +1318,14 @@ fn frame(
     close_right: bool,
 ) {
     if let Some(textures) = textures {
-        textured_frame(draw, [left, right, top, bottom], s, textures, close_right);
+        textured_frame(
+            draw,
+            [left, right, top, bottom],
+            s,
+            textures,
+            close_right,
+            fade([1.0, 1.0, 1.0, 1.0]),
+        );
         return;
     }
     let line = LINE * s.max(0.85);
@@ -1305,8 +1362,8 @@ fn textured_frame(
     s: f32,
     textures: &Textures,
     close_right: bool,
+    tint: [f32; 4],
 ) {
-    let white = fade([1.0, 1.0, 1.0, 1.0]);
     let [width, height] = textures::WAKU_SIZE;
     let kx = 0.5 * s;
     let thick = WAKU_LINE_TEXEL * s;
@@ -1320,7 +1377,7 @@ fn textured_frame(
         )
         .uv_min([0.1, from / height])
         .uv_max([0.1 + (right - left) / kx / width, to / height])
-        .col(white)
+        .col(tint)
         .build();
     }
     // Caps: the art spans the lines, 28.5 texels of the texture apart.
@@ -1330,7 +1387,7 @@ fn textured_frame(
     let y1 = y0 + height * ky;
     let [left_w, _] = textures::WAKU_LEFT_SIZE;
     let x1 = left + 1.0 * s;
-    draw.add_image(textures.waku_left, [x1 - left_w * kx, y0], [x1, y1]).col(white).build();
+    draw.add_image(textures.waku_left, [x1 - left_w * kx, y0], [x1, y1]).col(tint).build();
     if !close_right {
         return;
     }
@@ -1339,7 +1396,7 @@ fn textured_frame(
     draw.add_image(textures.waku, [x0, y0], [x0 + (width - from) * kx, y1])
         .uv_min([from / width, 0.0])
         .uv_max([1.0, 1.0])
-        .col(white)
+        .col(tint)
         .build();
 }
 

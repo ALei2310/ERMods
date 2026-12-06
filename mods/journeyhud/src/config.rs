@@ -192,6 +192,8 @@ pub struct Buildup {
     pub scale: f64,
     pub offset_x: i32,
     pub offset_y: i32,
+    pub warning: bool,
+    pub warn_at: i32,
 }
 
 #[derive(Deserialize, Serialize, Default, Debug, Clone, PartialEq)]

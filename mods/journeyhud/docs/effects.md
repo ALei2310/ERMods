@@ -128,6 +128,14 @@ status (same order as `BUILDUP`); it shows both the built-up part and the remain
 - **Update**: `sub_1408D2AE0(view, index, model)` is called per status in `sub_1408CA1C0` (view
   `hud + 80848 + 1144 * i`, `model = *(hud + 96) + 9888 + 104 * i`). It plays `FadeIn`/`FadeOut` from the byte
   `model[65]` and uses the rest for the fill. The call pattern is unique on 2.6.2.0 to 2.7.2.0.
+- **The model** (**Confirmed** in game, 2.7.2.0, by logging all 26 dwords while rot and other statuses built up):
+  byte `+64` is 1 once the status has triggered, byte `+65` is 1 while the clip is shown, dword `+0` is the
+  `Icon` frame (1 poison, 2 rot...), `+68` the buildup as an `i32` (rises while hit, falls about 7.6 a second
+  after), `+84` the buildup that triggers the status (1363 for rot with the character at the time, 1305 to 1478
+  for the others; it changes with the character's resistance). `+80` and `+96` hold 1920 whatever the status.
+  The status triggered at 1358 of 1363. `state_icons::fill_of` gives `+68 / +84` for a shown, untriggered clip.
+- **Warning** (`HUD.Buildup.Warning`, `WarnAt`): `ui.rs` frames each gauge whose fill is at `WarnAt` percent or
+  more with the game's own frame (`BarWaku`, `textured_frame`) tinted red and pulsing over the gauge's frame, at the place of the gauge's own frame, measured on a screenshot at gauge size 3 (the numbers read from the movie, `BarWaku` in `GaugeBase/Current`, were 4 px short at each end), at `gauge_rect` plus 48.85 * scale * k for clip k. Not tested in game yet.
 - **Moved, not hidden.** Hiding it (and drawing a cell for a popped status in the icon row) left the cell
   floating when the game hid the row, so the original gauge is **moved to the right column, under the enemy's
   effect row** (up to just under the clock when there is no target). `gauge_update` calls the original, then

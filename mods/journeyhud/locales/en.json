@@ -172,6 +172,14 @@
     "label": "Buildup gauge size",
     "help": "Size of your own buildup gauge (poison, rot...) at the top left. 1 = the game's own size."
   },
+  "buildup_warning": {
+    "label": "Buildup warning",
+    "help": "Flash the frame of each of your buildup gauges that is nearly full."
+  },
+  "buildup_warn_at": {
+    "label": "Warn from (%)",
+    "help": "How full a buildup gauge must be, in percent, before its frame flashes."
+  },
   "boss_bar": {
     "label": "Boss bars",
     "help": "Move the game's boss bars down and add the boss's posture and effects under them. Needs a restart."

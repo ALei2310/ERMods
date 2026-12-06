@@ -196,6 +196,14 @@ static BUILDUP: Setting = Setting {
 static PLAYER_SCALE: NumberSetting =
     NumberSetting::new("HUD.Buildup.Scale", 0.5, 3.0, Some(settings::set_player_scale))
         .stepped(0.1);
+static BUILDUP_WARNING: Setting = Setting {
+    key: "HUD.Buildup.Warning",
+    format: menu::format_bool,
+    apply: Some(settings::set_buildup_warning),
+};
+static BUILDUP_WARN_AT: NumberSetting =
+    NumberSetting::whole("HUD.Buildup.WarnAt", 0.0, 100.0, Some(settings::set_buildup_warn_at))
+        .slider(0.0, 100.0, 1.0);
 static RUNE_COUNTER_SCALE: NumberSetting =
     NumberSetting::new("HUD.RuneCounter.Scale", 0.3, 1.5, Some(settings::set_rune_counter_scale))
         .stepped(0.1);
@@ -440,6 +448,20 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
     b.number(target, &t("player_scale.label"), &t("player_scale.help"), &PLAYER_SCALE, || {
         config::get().hud.buildup.scale
     })?;
+    b.toggle(
+        target,
+        &t("buildup_warning.label"),
+        &t("buildup_warning.help"),
+        &BUILDUP_WARNING,
+        || config::get().hud.buildup.warning as u8,
+    )?;
+    b.number(
+        target,
+        &t("buildup_warn_at.label"),
+        &t("buildup_warn_at.help"),
+        &BUILDUP_WARN_AT,
+        || f64::from(config::get().hud.buildup.warn_at),
+    )?;
     b.number(
         target,
         &t("player_offset_x.label"),
@@ -789,11 +811,13 @@ mod tests {
             &MINIMAP_COOP,
             &MINIMAP_SPIRITS,
             &MINIMAP_ENEMIES,
+            &BUILDUP_WARNING,
         ];
         let numbers = [
             &WIDTH,
             &SCALE,
             &PLAYER_SCALE,
+            &BUILDUP_WARN_AT,
             &RUNE_COUNTER_SCALE,
             &OFFSET_X,
             &OFFSET_Y,

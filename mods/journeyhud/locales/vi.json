@@ -172,6 +172,14 @@
     "label": "Cỡ thanh tích tụ của bạn",
     "help": "Kích thước thanh tích tụ của bản thân (độc, thối đỏ...) ở góc trái trên. 1 = đúng cỡ của game."
   },
+  "buildup_warning": {
+    "label": "Cảnh báo tích tụ",
+    "help": "Nháy khung của từng thanh tích tụ gần đầy."
+  },
+  "buildup_warn_at": {
+    "label": "Cảnh báo từ (%)",
+    "help": "Thanh tích tụ phải đầy bao nhiêu phần trăm thì khung của nó bắt đầu nháy."
+  },
   "boss_bar": {
     "label": "Thanh của boss",
     "help": "Dời thanh máu boss của game xuống thấp, thêm posture và hiệu ứng của boss bên dưới. Cần khởi động lại."

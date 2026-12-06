@@ -94,6 +94,12 @@ pub fn shown() -> bool {
 const GAUGE_AOB: &str = "4C 8B 46 60 49 81 C0 ?? ?? 00 00 4C 03 C1 48 69 CA ?? ?? 00 00 48 03 CF 49 03 CE 0F 28 CE E8 ?? ?? ?? ?? FF C3 48 63 D3";
 const GAUGE_CALL_AT: usize = 30;
 const GAUGES: usize = 7;
+/// Fields of a gauge's model (`*(hud + 96) + 9888 + 104 * index`): whether the clip is popped (the
+/// status triggered) and shown, the buildup and the buildup that triggers the status.
+const MODEL_POPPED: usize = 64;
+const MODEL_SHOWN: usize = 65;
+const MODEL_BUILDUP: usize = 68;
+const MODEL_THRESHOLD: usize = 84;
 /// Where the component that holds the gauge's root clip is in the view (`sub_14076B7C0(view + 1032,
 /// root)`); its vtable's second entry returns the clip's value, as for `HubHpBars`.
 const GAUGE_ROOT: usize = 1032;
@@ -120,7 +126,7 @@ const LAYOUTS: [(f32, [f32; 2]); 2] = [(-150.0, [960.0, 520.0]), (1260.15, [557.
 const STEP: f32 = 48.85;
 /// The bar ends this far right of the origin (294.5; the first measure, 308, left the gauge 10 px
 /// short of the panel's edge once scaled).
-const GAUGE_RIGHT: f32 = 294.5;
+pub const GAUGE_RIGHT: f32 = 294.5;
 pub const GAUGE_HALF_HEIGHT: f32 = 21.0;
 /// The width of a gauge at full size: the icon (42), the bar (292).
 pub const GAUGE_WIDTH: f32 = 334.0;
@@ -162,6 +168,9 @@ static APPLIED_SCALE: [AtomicU32; GAUGES] = [const { AtomicU32::new(0) }; GAUGES
 /// Calls per gauge, to set the clip again now and then even when nothing changed: the game may
 /// rebuild its HUD (another save loaded) and a new view at the same address has the default place.
 static CALLS: [AtomicU32; GAUGES] = [const { AtomicU32::new(0) }; GAUGES];
+/// How full each gauge is as of its last update, as `f32` bits; negative for a clip that shows no buildup.
+static FILL: [AtomicU32; GAUGES] = [const { AtomicU32::new(NO_FILL) }; GAUGES];
+const NO_FILL: u32 = (-1.0f32).to_bits();
 /// About every 5 seconds at 60 frames per second.
 const REFRESH_EVERY: u32 = 300;
 
@@ -181,12 +190,50 @@ unsafe extern "system" fn gauge_update(view: *mut u8, index: i64, model: *const 
     let original: GaugeFn = unsafe { std::mem::transmute(GAUGE_ORIGINAL.load(Ordering::Acquire)) };
     // SAFETY: the original function of the game, called with the arguments the game passed.
     unsafe { original(view, index, model) };
+    if (0..GAUGES as i64).contains(&index) {
+        // SAFETY: the model of a gauge is 104 bytes of the HUD's data, which the game just read.
+        let fill = unsafe { fill_of(model) };
+        FILL[index as usize].store(fill.to_bits(), Ordering::Relaxed);
+    }
     if (0..GAUGES as i64).contains(&index) && ANCHORED.load(Ordering::Acquire) {
         // A panic must not unwind into the game.
         // SAFETY: the pointers are the HUD objects the game passed to this call, read at offsets that are fixed on every build the patterns match.
         let _ = std::panic::catch_unwind(|| unsafe { place_gauge(view, index as usize) });
     }
 }
+
+/// How full the gauge of `model` is (0 to 1), or -1 when its clip is hidden or the status has triggered.
+///
+/// # Safety
+/// `model` must point to a gauge's model of 104 bytes.
+unsafe fn fill_of(model: *const u8) -> f32 {
+    // SAFETY: the offsets are inside the model.
+    let (popped, shown, buildup, threshold) = unsafe {
+        (
+            *model.add(MODEL_POPPED),
+            *model.add(MODEL_SHOWN),
+            (model.add(MODEL_BUILDUP) as *const i32).read_unaligned(),
+            (model.add(MODEL_THRESHOLD) as *const i32).read_unaligned(),
+        )
+    };
+    if popped != 0 || shown == 0 || threshold <= 0 {
+        return -1.0;
+    }
+    (buildup as f32 / threshold as f32).clamp(0.0, 1.0)
+}
+
+/// How full the player's buildup gauge number `index` is (0 to 1); `None` when it shows nothing or
+/// the status has triggered.
+pub fn gauge_fill(index: usize) -> Option<f32> {
+    let fill = f32::from_bits(FILL.get(index)?.load(Ordering::Relaxed));
+    (fill >= 0.0).then_some(fill)
+}
+
+pub fn gauge_drop(index: usize, scale: f32) -> f32 {
+    STEP * scale * index as f32
+}
+
+pub const GAUGE_COUNT: usize = GAUGES;
 
 /// Reads the clip's place: `[x, y, rotation, xscale, yscale]` (degrees, scales in percent).
 ///

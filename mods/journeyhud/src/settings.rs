@@ -99,6 +99,8 @@ static WEAK_DAMAGE: AtomicBool = AtomicBool::new(true);
 static WEAK_EFFECTS: AtomicBool = AtomicBool::new(true);
 static EFFECTS_PLAYER: AtomicBool = AtomicBool::new(true);
 static PLAYER_BUILDUP: AtomicBool = AtomicBool::new(true);
+static BUILDUP_WARNING: AtomicBool = AtomicBool::new(true);
+static BUILDUP_WARN_AT: AtomicI32 = AtomicI32::new(70);
 static TIMER_STYLE: AtomicU8 = AtomicU8::new(TimerStyle::All as u8);
 /// `f32` bits.
 static PLAYER_SCALE: AtomicU32 = AtomicU32::new(0x3F33_3333);
@@ -210,6 +212,8 @@ pub fn load(config: &Config) {
     let buildup = &config.hud.buildup;
     set_player_buildup(buildup.enabled as u8);
     set_player_scale(buildup.scale);
+    set_buildup_warning(buildup.warning as u8);
+    set_buildup_warn_at(f64::from(buildup.warn_at));
     set_player_offset_x(f64::from(buildup.offset_x));
     set_player_offset_y(f64::from(buildup.offset_y));
     set_width(f64::from(target.width));
@@ -287,6 +291,14 @@ pub fn set_timer_style(index: u8) {
 /// Whether the player's buildup gauge is moved to the top-left under the status icons.
 pub fn player_buildup() -> bool {
     PLAYER_BUILDUP.load(Ordering::Relaxed)
+}
+
+pub fn buildup_warning() -> bool {
+    BUILDUP_WARNING.load(Ordering::Relaxed)
+}
+
+pub fn buildup_warn_at() -> f32 {
+    BUILDUP_WARN_AT.load(Ordering::Relaxed) as f32 / 100.0
 }
 
 /// Size of the player's buildup gauge, as a fraction of the game's own.
@@ -734,6 +746,14 @@ pub fn set_effects_player(value: u8) {
 
 pub fn set_player_buildup(value: u8) {
     PLAYER_BUILDUP.store(value != 0, Ordering::Relaxed);
+}
+
+pub fn set_buildup_warning(value: u8) {
+    BUILDUP_WARNING.store(value != 0, Ordering::Relaxed);
+}
+
+pub fn set_buildup_warn_at(value: f64) {
+    BUILDUP_WARN_AT.store((value as i32).clamp(0, 100), Ordering::Relaxed);
 }
 
 pub fn set_player_scale(value: f64) {

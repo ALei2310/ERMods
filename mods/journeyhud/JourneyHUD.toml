@@ -95,6 +95,8 @@ Enabled = true
 Scale = 0.7             # Size, 1 = the game's own (0.5 - 3.0).
 OffsetX = 0             # Moves the gauge from there, to the right.
 OffsetY = 0             # Same, down.
+Warning = true          # Flash the frame of each gauge that is nearly full.
+WarnAt = 70             # Percent of the gauge from which it flashes (0 - 100).
 
 
 [HUD.RuneCounter]
