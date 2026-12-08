@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Added an enemy stamina bar.
+- Added physical damage types to the weaknesses, off by default.
+
 ## [1.8.0] - 2026-12-06
 
 - Added an option to lock on to NPCs.

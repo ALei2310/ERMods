@@ -141,11 +141,15 @@ fn read_menu_file(game_dir: &Path, archive_path: &str) -> io::Result<Vec<u8>> {
 
 /// What a pack that redraws the weapon screens puts in place of the affinity icons it blanked (the
 /// same art under other names, in a sheet of its own): the sprite it replaces, and its substitute.
-const SUBSTITUTES: [(&str, SpriteRef); 4] = [
+const SUBSTITUTES: [(&str, SpriteRef); 8] = [
     ("MENU_FL_40146", SpriteRef { sheet: "SB_Icon_07", name: "MENU_ItemIcon_19004" }),
     ("MENU_FL_40148", SpriteRef { sheet: "SB_Icon_07", name: "MENU_ItemIcon_19007" }),
     ("MENU_FL_40150", SpriteRef { sheet: "SB_Icon_07", name: "MENU_ItemIcon_19009" }),
     ("MENU_FL_40145", SpriteRef { sheet: "SB_Icon_07", name: "MENU_ItemIcon_19008" }),
+    ("MENU_FL_40141", SpriteRef { sheet: "SB_Icon_07", name: "MENU_ItemIcon_19000" }),
+    ("MENU_FL_40142", SpriteRef { sheet: "SB_Icon_07", name: "MENU_ItemIcon_19001" }),
+    ("MENU_FL_40143", SpriteRef { sheet: "SB_Icon_07", name: "MENU_ItemIcon_19002" }),
+    ("MENU_FL_40144", SpriteRef { sheet: "SB_Icon_07", name: "MENU_ItemIcon_19003" }),
 ];
 
 /// A pack that replaces the menu sheets can leave a sprite empty: such an image is taken from the

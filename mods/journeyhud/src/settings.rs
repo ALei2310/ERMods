@@ -87,6 +87,9 @@ const ZOOM_LEVELS: [i32; 3] = [50, 100, 200];
 static ENABLED: AtomicBool = AtomicBool::new(true);
 static SHOW_NUMBERS: AtomicBool = AtomicBool::new(true);
 static BUILDUP: AtomicBool = AtomicBool::new(true);
+static HEALTH: AtomicBool = AtomicBool::new(true);
+static POSTURE: AtomicBool = AtomicBool::new(true);
+static STAMINA: AtomicBool = AtomicBool::new(false);
 static BOSS_BAR: AtomicBool = AtomicBool::new(true);
 static ENEMY_HP_BAR: AtomicBool = AtomicBool::new(true);
 static ENEMY_DAMAGE: AtomicBool = AtomicBool::new(false);
@@ -95,7 +98,8 @@ static RUNE_COUNTER_SCALE: AtomicU32 = AtomicU32::new(0x3F33_3333);
 static RUNE_OFFSET_X: AtomicI32 = AtomicI32::new(48);
 static RUNE_OFFSET_Y: AtomicI32 = AtomicI32::new(20);
 static EFFECTS_TARGET: AtomicBool = AtomicBool::new(true);
-static WEAK_DAMAGE: AtomicBool = AtomicBool::new(true);
+static WEAK_PHYSICAL: AtomicBool = AtomicBool::new(false);
+static WEAK_AFFINITY: AtomicBool = AtomicBool::new(true);
 static WEAK_EFFECTS: AtomicBool = AtomicBool::new(true);
 static EFFECTS_PLAYER: AtomicBool = AtomicBool::new(true);
 static PLAYER_BUILDUP: AtomicBool = AtomicBool::new(true);
@@ -195,6 +199,9 @@ pub fn load(config: &Config) {
     set_enabled(target.enabled as u8);
     set_show_numbers(target.numbers as u8);
     set_buildup(target.buildup as u8);
+    set_health(target.health as u8);
+    set_posture(target.posture as u8);
+    set_stamina(target.stamina as u8);
     set_boss_bar(target.boss_bar as u8);
     set_enemy_hp_bar(config.hud.enemy_hp_bar as u8);
     set_enemy_damage(config.hud.enemy_damage as u8);
@@ -204,7 +211,8 @@ pub fn load(config: &Config) {
     set_rune_offset_x(f64::from(rune.offset_x));
     set_rune_offset_y(f64::from(rune.offset_y));
     set_effects_target(target.effects as u8);
-    set_weak_damage(target.weak_damage as u8);
+    set_weak_physical(target.weak_physical as u8);
+    set_weak_affinity(target.weak_affinity as u8);
     set_weak_effects(target.weak_effects as u8);
     set_effects_player(config.player.effect_timer as u8);
     TIMER_STYLE
@@ -263,8 +271,12 @@ pub fn effects_target() -> bool {
     EFFECTS_TARGET.load(Ordering::Relaxed)
 }
 
-pub fn weak_damage() -> bool {
-    WEAK_DAMAGE.load(Ordering::Relaxed)
+pub fn weak_physical() -> bool {
+    WEAK_PHYSICAL.load(Ordering::Relaxed)
+}
+
+pub fn weak_affinity() -> bool {
+    WEAK_AFFINITY.load(Ordering::Relaxed)
 }
 
 pub fn weak_effects() -> bool {
@@ -331,6 +343,20 @@ pub fn enemy_hp_bar() -> bool {
 /// Whether the status buildup bars of the target are shown.
 pub fn buildup() -> bool {
     BUILDUP.load(Ordering::Relaxed)
+}
+
+pub fn health() -> bool {
+    HEALTH.load(Ordering::Relaxed)
+}
+
+/// Whether the posture bar of the target and of a boss is shown.
+pub fn posture() -> bool {
+    POSTURE.load(Ordering::Relaxed)
+}
+
+/// Whether the target's stamina bar (what blocking drains) is shown.
+pub fn stamina() -> bool {
+    STAMINA.load(Ordering::Relaxed)
 }
 
 pub fn show_numbers() -> bool {
@@ -732,8 +758,12 @@ pub fn damage_style() -> DamageStyle {
     }
 }
 
-pub fn set_weak_damage(value: u8) {
-    WEAK_DAMAGE.store(value != 0, Ordering::Relaxed);
+pub fn set_weak_physical(value: u8) {
+    WEAK_PHYSICAL.store(value != 0, Ordering::Relaxed);
+}
+
+pub fn set_weak_affinity(value: u8) {
+    WEAK_AFFINITY.store(value != 0, Ordering::Relaxed);
 }
 
 pub fn set_weak_effects(value: u8) {
@@ -799,6 +829,18 @@ pub fn set_enemy_hp_bar(value: u8) {
 
 pub fn set_buildup(value: u8) {
     BUILDUP.store(value != 0, Ordering::Relaxed);
+}
+
+pub fn set_health(value: u8) {
+    HEALTH.store(value != 0, Ordering::Relaxed);
+}
+
+pub fn set_posture(value: u8) {
+    POSTURE.store(value != 0, Ordering::Relaxed);
+}
+
+pub fn set_stamina(value: u8) {
+    STAMINA.store(value != 0, Ordering::Relaxed);
 }
 
 pub fn set_show_numbers(value: u8) {

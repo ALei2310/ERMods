@@ -88,8 +88,10 @@ pub struct Target {
     pub offset: [f32; 2],
     pub hp: i32,
     pub max_hp: i32,
-    /// `None` when the enemy has no poise bar (max is 0).
+    /// `None` when the bar is off or the enemy has no poise bar (max is 0).
     pub poise: Option<(f32, f32)>,
+    /// The stamina that blocking drains; `None` when the bar is off or the enemy has none (max is 0).
+    pub stamina: Option<(f32, f32)>,
     /// The statuses that have started to build up and can still afflict the enemy.
     pub buildup: Vec<Buildup>,
     /// The effects it has that show an icon, in the order the game keeps them.
@@ -300,8 +302,10 @@ fn read_bosses() -> Vec<Boss> {
                 id: chr as *const ChrIns as usize,
                 hp: chr.modules.data.hp.max(0),
                 max_hp,
-                poise: (armor.sa_durability_max > 0.0 && armor.sa_durability_max.is_finite())
-                    .then_some((armor.sa_durability.max(0.0), armor.sa_durability_max)),
+                poise: (settings::posture()
+                    && armor.sa_durability_max > 0.0
+                    && armor.sa_durability_max.is_finite())
+                .then_some((armor.sa_durability.max(0.0), armor.sa_durability_max)),
                 effects: if settings::effects_target() {
                     shown_effects(read_effects(chr), MAX_EFFECTS)
                 } else {
@@ -335,6 +339,7 @@ fn read() -> Option<Target> {
         return None;
     }
     let armor = &chr.modules.super_armor;
+    let data = &chr.modules.data;
     let boss = bosses.and_then(|b| b.iter().position(|b| b.field_ins_handle == handle));
     Some(Target {
         id: chr as *const ChrIns as usize,
@@ -343,8 +348,12 @@ fn read() -> Option<Target> {
         offset: offset_from(player, chr),
         hp: chr.modules.data.hp.max(0),
         max_hp,
-        poise: (armor.sa_durability_max > 0.0 && armor.sa_durability_max.is_finite())
-            .then_some((armor.sa_durability.max(0.0), armor.sa_durability_max)),
+        poise: (settings::posture()
+            && armor.sa_durability_max > 0.0
+            && armor.sa_durability_max.is_finite())
+        .then_some((armor.sa_durability.max(0.0), armor.sa_durability_max)),
+        stamina: (settings::stamina() && data.max_stamina > 0)
+            .then_some((data.stamina.max(0) as f32, data.max_stamina as f32)),
         buildup: if settings::buildup() { read_buildup(chr) } else { Vec::new() },
         effects: shown_effects(read_effects(chr), MAX_EFFECTS),
         weakness: weakness::read(chr.npc_param_id),

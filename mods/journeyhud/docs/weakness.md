@@ -18,7 +18,7 @@ Everything is in the `NpcParam` row of the enemy (`ChrIns.npc_param_id`), read t
 
 | Field | Meaning |
 |---|---|
-| `neutral/slash/blow/thrust/magic/fire/thunder/dark_damage_cut_rate` (`f32`) | Damage rate: above 1 the enemy takes more, below 1 less. `dark` is holy damage. Only magic, fire, thunder and dark are shown. |
+| `neutral/slash/blow/thrust/magic/fire/thunder/dark_damage_cut_rate` (`f32`) | Damage rate: above 1 the enemy takes more, below 1 less. `dark` is holy damage. All eight are shown, in two groups ranked apart: physical (neutral = standard, slash, blow = strike, thrust = pierce) and affinity (magic, fire, thunder, dark). |
 | `resist_poison`, `resist_desease` (scarlet rot), `resist_blood`, `resist_curse` (death blight), `resist_freeze`, `resist_sleep`, `resist_madness` (`u16`) | Buildup needed to trigger the status: the lower, the faster. **999 is immunity.** 0 is a row without that status and is left out. |
 
 The values are read from the params the game has loaded, so a pack that edits `NpcParam` is followed.
@@ -55,9 +55,13 @@ enemies (a soldier and a sentinel): every rate and resistance matched.
   the bar and the statuses with their times on the right end, then its other effects. That part follows the
   screen only, not `Target.Scale`, like the game's bar.
 - The icons are 0.8 times the effect icons and each takes 0.9 of an effect cell; the buildup bars' icons have
-  the same size. Keys `Target.WeakDamage` and `Target.WeakEffects` turn the rows off.
+  the same size. Keys `Target.WeakPhysical` (off by default), `Target.WeakAffinity` and `Target.WeakEffects` turn the groups on and off; the physical and affinity icons share one row, physical first.
 
 ## Where the icons were found
+
+- The game has no icon for slash, strike and pierce. The physical types borrow the affinity icons: standard is
+  standard, slash is keen, strike is heavy and pierce is quality. The match is by look only and is one line each in
+  `ICON_SPRITES` (`map/layer.rs`).
 
 - The affinity icons are `MENU_FL_40141` to `MENU_FL_40151`, `40172` and `40173` of `SB_MainMenu_02` (74x74):
   standard, heavy, keen, quality, sacred, magic, cold, fire, lightning, a spiked orb, poison, blood. The names

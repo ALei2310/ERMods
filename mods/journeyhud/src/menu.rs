@@ -76,10 +76,15 @@ static EFFECTS_TARGET: Setting = Setting {
     format: menu::format_bool,
     apply: Some(settings::set_effects_target),
 };
-static WEAK_DAMAGE: Setting = Setting {
-    key: "Target.WeakDamage",
+static WEAK_PHYSICAL: Setting = Setting {
+    key: "Target.WeakPhysical",
     format: menu::format_bool,
-    apply: Some(settings::set_weak_damage),
+    apply: Some(settings::set_weak_physical),
+};
+static WEAK_AFFINITY: Setting = Setting {
+    key: "Target.WeakAffinity",
+    format: menu::format_bool,
+    apply: Some(settings::set_weak_affinity),
 };
 static WEAK_EFFECTS: Setting = Setting {
     key: "Target.WeakEffects",
@@ -192,6 +197,18 @@ static BUILDUP: Setting = Setting {
     key: "Target.Buildup",
     format: menu::format_bool,
     apply: Some(settings::set_buildup),
+};
+static HEALTH: Setting =
+    Setting { key: "Target.Health", format: menu::format_bool, apply: Some(settings::set_health) };
+static POSTURE: Setting = Setting {
+    key: "Target.Posture",
+    format: menu::format_bool,
+    apply: Some(settings::set_posture),
+};
+static STAMINA: Setting = Setting {
+    key: "Target.Stamina",
+    format: menu::format_bool,
+    apply: Some(settings::set_stamina),
 };
 static PLAYER_SCALE: NumberSetting =
     NumberSetting::new("HUD.Buildup.Scale", 0.5, 3.0, Some(settings::set_player_scale))
@@ -376,6 +393,15 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
     b.toggle(target, &t("enabled.label"), &t("enabled.help"), &ENABLED, || {
         config::get().target.enabled as u8
     })?;
+    b.toggle(target, &t("health.label"), &t("health.help"), &HEALTH, || {
+        config::get().target.health as u8
+    })?;
+    b.toggle(target, &t("posture.label"), &t("posture.help"), &POSTURE, || {
+        config::get().target.posture as u8
+    })?;
+    b.toggle(target, &t("stamina.label"), &t("stamina.help"), &STAMINA, || {
+        config::get().target.stamina as u8
+    })?;
     b.toggle(target, &t("numbers.label"), &t("numbers.help"), &SHOW_NUMBERS, || {
         config::get().target.numbers as u8
     })?;
@@ -394,8 +420,11 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
     b.toggle(target, &t("effects.label"), &t("effects.help"), &EFFECTS_TARGET, || {
         config::get().target.effects as u8
     })?;
-    b.toggle(target, &t("weak_damage.label"), &t("weak_damage.help"), &WEAK_DAMAGE, || {
-        config::get().target.weak_damage as u8
+    b.toggle(target, &t("weak_physical.label"), &t("weak_physical.help"), &WEAK_PHYSICAL, || {
+        config::get().target.weak_physical as u8
+    })?;
+    b.toggle(target, &t("weak_affinity.label"), &t("weak_affinity.help"), &WEAK_AFFINITY, || {
+        config::get().target.weak_affinity as u8
     })?;
     b.toggle(target, &t("weak_effects.label"), &t("weak_effects.help"), &WEAK_EFFECTS, || {
         config::get().target.weak_effects as u8
@@ -780,12 +809,16 @@ mod tests {
             &ENABLED,
             &SHOW_NUMBERS,
             &BUILDUP,
+            &HEALTH,
+            &POSTURE,
+            &STAMINA,
             &BOSS_BAR,
             &ENEMY_HP_BAR,
             &ENEMY_DAMAGE,
             &RUNE_COUNTER,
             &EFFECTS_TARGET,
-            &WEAK_DAMAGE,
+            &WEAK_PHYSICAL,
+            &WEAK_AFFINITY,
             &WEAK_EFFECTS,
             &LOCK_SPIRITS,
             &LOCK_FRIENDLY_NPCS,

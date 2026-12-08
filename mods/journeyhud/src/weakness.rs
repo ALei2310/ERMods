@@ -9,13 +9,18 @@ use crate::settings;
 /// The damage types shown.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Damage {
+    Standard,
+    Slash,
+    Strike,
+    Pierce,
     Magic,
     Fire,
     Lightning,
     Holy,
 }
 
-const DAMAGE: [Damage; 4] = [Damage::Magic, Damage::Fire, Damage::Lightning, Damage::Holy];
+const PHYSICAL: [Damage; 4] = [Damage::Standard, Damage::Slash, Damage::Strike, Damage::Pierce];
+const AFFINITY: [Damage; 4] = [Damage::Magic, Damage::Fire, Damage::Lightning, Damage::Holy];
 
 /// How far a rate has to be from 1 to count as a weakness or a resistance.
 const NEUTRAL_BAND: f32 = 0.001;
@@ -26,29 +31,43 @@ const IMMUNE: u16 = 999;
 #[derive(Clone, Debug)]
 pub struct Weakness {
     /// `(type, level)`: above 0 it is a weakness, below 0 a resistance, and the further from 0 the
-    /// further the rate is from 1 among the types. Weaknesses first, strongest first, then the
-    /// resistances, the mildest first; neutral types are left out.
-    pub damage: Vec<(Damage, i8)>,
+    /// further the rate is from 1 among the types of its group. Weaknesses first, strongest first,
+    /// then the resistances, the mildest first; neutral types are left out.
+    pub physical: Vec<(Damage, i8)>,
+    /// The same for magic, fire, lightning and holy.
+    pub affinity: Vec<(Damage, i8)>,
     /// `(index into target::BUILDUP, immune)`: the fastest to build up first, the immune last.
     pub statuses: Vec<(usize, bool)>,
 }
 
-/// The weakness of `NpcParam` row `npc_param_id`; `None` when both rows of icons are off or the row
+/// The weakness of `NpcParam` row `npc_param_id`; `None` when every row of icons is off or the row
 /// cannot be read.
 pub fn read(npc_param_id: i32) -> Option<Weakness> {
-    if !settings::weak_damage() && !settings::weak_effects() {
+    if !settings::weak_physical() && !settings::weak_affinity() && !settings::weak_effects() {
         return None;
     }
     // SAFETY: the accessor returns `Err` while the singleton does not exist.
     let repo = unsafe { SoloParamRepository::instance() }.ok()?;
     let row = repo.get::<NpcParam>(u32::try_from(npc_param_id).ok()?)?;
     Some(Weakness {
-        damage: pick_damage([
-            row.magic_damage_cut_rate(),
-            row.fire_damage_cut_rate(),
-            row.thunder_damage_cut_rate(),
-            row.dark_damage_cut_rate(),
-        ]),
+        physical: pick_damage(
+            &PHYSICAL,
+            &[
+                row.neutral_damage_cut_rate(),
+                row.slash_damage_cut_rate(),
+                row.blow_damage_cut_rate(),
+                row.thrust_damage_cut_rate(),
+            ],
+        ),
+        affinity: pick_damage(
+            &AFFINITY,
+            &[
+                row.magic_damage_cut_rate(),
+                row.fire_damage_cut_rate(),
+                row.thunder_damage_cut_rate(),
+                row.dark_damage_cut_rate(),
+            ],
+        ),
         statuses: rank_statuses([
             row.resist_poison(),
             row.resist_desease(),
@@ -61,15 +80,15 @@ pub fn read(npc_param_id: i32) -> Option<Weakness> {
     })
 }
 
-/// The weaknesses and resistances among `rates`, each with its level: the distinct distances from 1
-/// on a side are ranked, the nearest being level 1.
-fn pick_damage(rates: [f32; 4]) -> Vec<(Damage, i8)> {
+/// The weaknesses and resistances among `rates` (one for each of `types`), each with its level: the
+/// distinct distances from 1 on a side are ranked, the nearest being level 1.
+fn pick_damage(types: &[Damage], rates: &[f32]) -> Vec<(Damage, i8)> {
     // How far each type is from 1 on the weak side (`sign` 1) or the resisted side (`sign` -1).
     let away = |sign: f32| -> Vec<(Damage, f32)> {
-        DAMAGE
-            .into_iter()
+        types
+            .iter()
             .zip(rates)
-            .map(|(damage, rate)| (damage, (rate - 1.0) * sign))
+            .map(|(&damage, rate)| (damage, (rate - 1.0) * sign))
             .filter(|&(_, away)| away > NEUTRAL_BAND)
             .collect()
     };
@@ -113,14 +132,14 @@ mod tests {
     #[test]
     fn an_enemy_weak_to_one_type_marks_it_and_leaves_neutral_ones_out() {
         // A soldier: lightning 1.2, the rest 1.0.
-        assert_eq!(pick_damage([1.0, 1.0, 1.2, 1.0]), vec![(Damage::Lightning, 1)]);
+        assert_eq!(pick_damage(&AFFINITY, &[1.0, 1.0, 1.2, 1.0]), vec![(Damage::Lightning, 1)]);
     }
 
     #[test]
     fn an_enemy_that_resists_everything_marks_every_type() {
         // A boss: magic and holy 0.6, fire and lightning 0.8.
         assert_eq!(
-            pick_damage([0.6, 0.8, 0.8, 0.6]),
+            pick_damage(&AFFINITY, &[0.6, 0.8, 0.8, 0.6]),
             vec![
                 (Damage::Fire, -1),
                 (Damage::Lightning, -1),
@@ -133,14 +152,23 @@ mod tests {
     #[test]
     fn weaknesses_come_first_and_the_stronger_the_higher_the_level() {
         assert_eq!(
-            pick_damage([1.4, 2.0, 1.1, 0.8]),
+            pick_damage(&AFFINITY, &[1.4, 2.0, 1.1, 0.8]),
             vec![(Damage::Fire, 3), (Damage::Magic, 2), (Damage::Lightning, 1), (Damage::Holy, -1)]
         );
     }
 
     #[test]
+    fn the_physical_types_are_ranked_apart_from_the_others() {
+        // Slash 1.4, strike 1.1, pierce 0.65, standard 1.0.
+        assert_eq!(
+            pick_damage(&PHYSICAL, &[1.0, 1.4, 1.1, 0.65]),
+            vec![(Damage::Slash, 2), (Damage::Strike, 1), (Damage::Pierce, -1)]
+        );
+    }
+
+    #[test]
     fn equal_types_show_nothing() {
-        assert!(pick_damage([1.0; 4]).is_empty());
+        assert!(pick_damage(&AFFINITY, &[1.0; 4]).is_empty());
     }
 
     #[test]

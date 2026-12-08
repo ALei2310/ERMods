@@ -16,7 +16,12 @@ pub const TEMPLATE: &str = include_str!("../JourneyHUD.toml");
 
 /// Format migration steps for `General.ConfigVersion`. Append only - a released step must
 /// never change.
-const STEPS: &[Step] = &[v1_to_v2, v2_to_v3, v3_to_v4];
+const STEPS: &[Step] = &[v1_to_v2, v2_to_v3, v3_to_v4, v4_to_v5];
+
+/// 4 -> 5: `Target.WeakDamage` (the magic, fire, lightning and holy icons) is `Target.WeakAffinity`.
+fn v4_to_v5(doc: &mut DocumentMut, template: &DocumentMut) {
+    rename_key(doc, template, "Target.WeakDamage", "Target.WeakAffinity");
+}
 
 /// 3 -> 4: the damage numbers' sizes and font have their own section.
 fn v3_to_v4(doc: &mut DocumentMut, template: &DocumentMut) {
@@ -159,9 +164,13 @@ pub struct Target {
     pub width: i32,
     pub scale: f64,
     pub numbers: bool,
+    pub health: bool,
+    pub posture: bool,
     pub buildup: bool,
+    pub stamina: bool,
     pub effects: bool,
-    pub weak_damage: bool,
+    pub weak_physical: bool,
+    pub weak_affinity: bool,
     pub weak_effects: bool,
     pub boss_bar: bool,
     pub offset_x: i32,
@@ -378,7 +387,7 @@ TargetOffsetY = -7
         let config = loaded.get();
         let text = std::fs::read_to_string(&path).unwrap();
         let _ = std::fs::remove_file(&path);
-        assert_eq!(report.migrated, Some((1, 4)));
+        assert_eq!(report.migrated, Some((1, 5)));
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
         assert_eq!((config.minimap.offset_x, config.minimap.offset_y), (300, 90));
         assert_eq!((config.target.offset_x, config.target.offset_y), (5, -7));
@@ -403,7 +412,7 @@ Scale = 1.5
             TomlConfig::<Config>::load_or_create(&path.to_string_lossy(), TEMPLATE, MIGRATION);
         let config = loaded.get();
         let _ = std::fs::remove_file(&path);
-        assert_eq!(report.migrated, Some((2, 4)));
+        assert_eq!(report.migrated, Some((2, 5)));
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
         assert!(!config.player.effect_timer);
         assert!(!config.hud.buildup.enabled);
@@ -426,9 +435,31 @@ FontSize = 30
             TomlConfig::<Config>::load_or_create(&path.to_string_lossy(), TEMPLATE, MIGRATION);
         let config = loaded.get();
         let _ = std::fs::remove_file(&path);
-        assert_eq!(report.migrated, Some((3, 4)));
+        assert_eq!(report.migrated, Some((3, 5)));
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
         assert_eq!(config.damage_numbers.fonts.font_size, 30.0);
+    }
+
+    /// A version 4 file keeps the choice for the elemental weakness icons under their new name.
+    #[test]
+    fn version_4_weak_damage_is_weak_affinity() {
+        let old = "[General]
+ConfigVersion = 4
+
+[Target]
+WeakDamage = false
+";
+        let path =
+            std::env::temp_dir().join(format!("journeyhud_migrate4_{}.toml", std::process::id()));
+        std::fs::write(&path, old).unwrap();
+        let (loaded, report) =
+            TomlConfig::<Config>::load_or_create(&path.to_string_lossy(), TEMPLATE, MIGRATION);
+        let config = loaded.get();
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(report.migrated, Some((4, 5)));
+        assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+        assert!(!config.target.weak_affinity);
+        assert!(!config.target.weak_physical);
     }
 
     #[test]

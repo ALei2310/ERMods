@@ -22,9 +22,13 @@
     "label": "Hiệu ứng mục tiêu",
     "help": "Hiện các hiệu ứng trên mục tiêu (độc, thối đỏ, đóng băng, ngủ...) cùng thời gian còn lại."
   },
-  "weak_damage": {
-    "label": "Yếu sát thương",
-    "help": "Hiện loại nào trong phép, lửa, sét, thánh mà mục tiêu yếu (mũi tên xanh) hoặc kháng (mũi tên đỏ)."
+  "weak_physical": {
+    "label": "Yếu sát thương vật lý",
+    "help": "Hiện mục tiêu yếu (mũi tên xanh) hoặc kháng (mũi tên đỏ) loại nào trong Standard, Slash, Strike và Pierce."
+  },
+  "weak_affinity": {
+    "label": "Yếu sát thương thuộc tính",
+    "help": "Hiện mục tiêu yếu (mũi tên xanh) hoặc kháng (mũi tên đỏ) loại nào trong phép, lửa, sét và thánh."
   },
   "weak_effects": {
     "label": "Yếu hiệu ứng",
@@ -179,6 +183,18 @@
   "buildup_warn_at": {
     "label": "Cảnh báo từ (%)",
     "help": "Thanh tích tụ phải đầy bao nhiêu phần trăm thì khung của nó bắt đầu nháy."
+  },
+  "health": {
+    "label": "Thanh máu",
+    "help": "Hiện máu của mục tiêu."
+  },
+  "posture": {
+    "label": "Thanh posture",
+    "help": "Hiện posture của mục tiêu và của boss."
+  },
+  "stamina": {
+    "label": "Thanh stamina",
+    "help": "Hiện stamina mục tiêu mất khi đỡ đòn, dưới thanh posture. Cạn là bị Guard Break."
   },
   "boss_bar": {
     "label": "Thanh của boss",

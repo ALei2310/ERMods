@@ -174,6 +174,8 @@ const DIVIDER: [f32; 4] = [0.89, 0.89, 0.75, 1.0];
 // block shows against the bar.
 const POISE_CORE: [f32; 4] = [0.38, 0.29, 0.08, 1.0];
 const POISE_EDGE: [f32; 4] = [0.47, 0.37, 0.14, 1.0];
+const STAMINA_CORE: [f32; 4] = [0.18, 0.40, 0.14, 1.0];
+const STAMINA_EDGE: [f32; 4] = [0.27, 0.52, 0.22, 1.0];
 /// The bar texture is grayscale and about this bright on average; a color is
 /// divided by it so the tinted result lands on the sampled color.
 const TEXTURE_LEVEL: f32 = 0.86;
@@ -617,7 +619,7 @@ fn draw_weakness(
     if settings::weak_effects() && !weakness.statuses.is_empty() {
         row.top += draw_status_row(ui, draw, weakness, timed, &row, layout);
     }
-    if settings::weak_damage() && !weakness.damage.is_empty() {
+    if damage_shown(weakness).next().is_some() {
         draw_damage_row(draw, weakness, &row, layout);
         row.top += row.cell;
     }
@@ -686,11 +688,13 @@ fn draw_damage_row(
     row: &WeaknessRow,
     layout: &Layout,
 ) {
-    for (i, &(damage, level)) in weakness.damage.iter().take(row.per_row).enumerate() {
+    let shown = damage_shown(weakness).take(row.per_row).count();
+    for (i, &(damage, level)) in damage_shown(weakness).take(row.per_row).enumerate() {
         let Some(icon) = layout.icons.and_then(|map| map.icon(damage_icon(damage))) else {
             continue;
         };
-        let center = row.center(i);
+        // A row that grows to the left keeps the first type leftmost, as a row from the left does.
+        let center = row.center(if row.from_left { i } else { shown - 1 - i });
         let width = draw_row_icon(draw, icon, row, center, 1.0);
         if let Some(arrow) = layout.icons.and_then(|map| map.icon(Icon::Arrow)) {
             let corner = [center + width / 2.0, row.top + row.side];
@@ -740,8 +744,19 @@ fn draw_level_arrows(
     }
 }
 
+/// The damage types of `weakness` whose rows are on: physical first.
+fn damage_shown(weakness: &Weakness) -> impl Iterator<Item = &(Damage, i8)> {
+    let physical = if settings::weak_physical() { weakness.physical.as_slice() } else { &[] };
+    let affinity = if settings::weak_affinity() { weakness.affinity.as_slice() } else { &[] };
+    physical.iter().chain(affinity)
+}
+
 fn damage_icon(damage: Damage) -> Icon {
     match damage {
+        Damage::Standard => Icon::DamageStandard,
+        Damage::Slash => Icon::DamageSlash,
+        Damage::Strike => Icon::DamageStrike,
+        Damage::Pierce => Icon::DamagePierce,
         Damage::Magic => Icon::DamageMagic,
         Damage::Fire => Icon::DamageFire,
         Damage::Lightning => Icon::DamageLightning,
@@ -761,42 +776,81 @@ fn draw_bars(
 ) -> f32 {
     let s = layout.s;
     let right = left + width;
-    let label = format!("{} / {}", target.hp, target.max_hp);
-    let max_hp = target.max_hp as f32;
-    let trail_fraction = (trail.from > target.hp as f32).then(|| trail.from / max_hp);
-    let hp_bottom = y + HP_HEIGHT * s;
-    let hp_bar = Bar {
-        from: [left, y],
-        to: [right, hp_bottom],
-        fraction: target.hp as f32 / max_hp,
-        trail: trail_fraction,
+    let mut bottom = y;
+    let mut rects = [None; 3];
+    let top_of_next = |bottom: f32| if bottom > y { bottom + BAR_GAP * s } else { y };
+    if settings::health() {
+        let hp_bottom = y + HP_HEIGHT * s;
+        let max_hp = target.max_hp as f32;
+        let hp_bar = Bar {
+            from: [left, y],
+            to: [right, hp_bottom],
+            fraction: target.hp as f32 / max_hp,
+            trail: (trail.from > target.hp as f32).then(|| trail.from / max_hp),
+            trail_tint: TRAIL_TINT,
+            trail_color: TRAIL_COLOR,
+            glow: trail.glow(),
+            core: HP_CORE,
+            edge: HP_EDGE,
+            s,
+            textures: layout.textures,
+        };
+        draw_bar(draw, &hp_bar);
+        if layout.show_numbers {
+            let label = format!("{} / {}", target.hp, target.max_hp);
+            draw_bar_number(ui, &label, [left, right, y, hp_bottom], BAR_NUMBER * s, s);
+        }
+        bottom = hp_bottom;
+        rects[0] = Some([left, right, y, hp_bottom]);
+    }
+    if let Some(poise) = target.poise {
+        let top = top_of_next(bottom);
+        bottom = top + POISE_HEIGHT * s;
+        let rect = [left, right, top, bottom];
+        draw_poise_bar(ui, draw, poise, poise_trail, rect, layout);
+        rects[1] = Some(rect);
+    }
+    if let Some(stamina) = target.stamina {
+        let top = top_of_next(bottom);
+        bottom = top + POISE_HEIGHT * s;
+        let rect = [left, right, top, bottom];
+        draw_stamina_bar(ui, draw, stamina, rect, layout);
+        rects[2] = Some(rect);
+    }
+    // A frame for each bar, drawn over all so one bar's does not hide the next.
+    for rect in rects.into_iter().flatten() {
+        frame(draw, rect, s, layout.textures, true);
+    }
+    bottom
+}
+
+/// The stamina bar in `[left, right, top, bottom]`: no trail, as it only drains and refills.
+fn draw_stamina_bar(
+    ui: &Ui,
+    draw: &DrawListMut<'_>,
+    (stamina, max): (f32, f32),
+    [left, right, top, bottom]: [f32; 4],
+    layout: &Layout,
+) {
+    let s = layout.s;
+    let stamina_bar = Bar {
+        from: [left, top],
+        to: [right, bottom],
+        fraction: stamina / max,
+        trail: None,
         trail_tint: TRAIL_TINT,
         trail_color: TRAIL_COLOR,
-        glow: trail.glow(),
-        core: HP_CORE,
-        edge: HP_EDGE,
+        glow: 0.0,
+        core: STAMINA_CORE,
+        edge: STAMINA_EDGE,
         s,
         textures: layout.textures,
     };
-    draw_bar(draw, &hp_bar);
+    draw_bar(draw, &stamina_bar);
     if layout.show_numbers {
-        draw_bar_number(ui, &label, [left, right, y, hp_bottom], BAR_NUMBER * s, s);
+        let label = format!("{stamina:.0} / {max:.0}");
+        draw_bar_number(ui, &label, [left, right, top, bottom], BAR_NUMBER * s, s);
     }
-
-    let mut bottom = hp_bottom;
-    let mut poise_top = None;
-    if let Some(poise) = target.poise {
-        let poise_from = hp_bottom + BAR_GAP * s;
-        poise_top = Some(poise_from);
-        bottom = poise_from + POISE_HEIGHT * s;
-        draw_poise_bar(ui, draw, poise, poise_trail, [left, right, poise_from, bottom], layout);
-    }
-    // A frame for each bar, drawn over both so one bar's does not hide the other's.
-    frame(draw, [left, right, y, hp_bottom], s, layout.textures, true);
-    if let Some(poise_from) = poise_top {
-        frame(draw, [left, right, poise_from, bottom], s, layout.textures, true);
-    }
-    bottom
 }
 
 /// The posture bar in `[left, right, top, bottom]`, with its number when shown.
@@ -856,7 +910,7 @@ fn draw_boss(ui: &Ui, boss: &Boss, trail: &Trail, layout: &Layout) {
     let mut effects_right = right;
     if let Some(weakness) = &boss.weakness {
         let room = (right - left) / 2.0;
-        if settings::weak_damage() && !weakness.damage.is_empty() {
+        if damage_shown(weakness).next().is_some() {
             let row = WeaknessRow::new(left, row_top, true, room, s);
             draw_damage_row(&draw, weakness, &row, layout);
         }

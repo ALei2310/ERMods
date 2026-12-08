@@ -22,8 +22,12 @@
     "label": "Target effects",
     "help": "Show the effects on the target (poison, rot, frost, sleep...) with the time left."
   },
-  "weak_damage": {
-    "label": "Weak to damage",
+  "weak_physical": {
+    "label": "Weak to physical",
+    "help": "Show which of standard, slash, strike and pierce the target is weak to (green arrows) or resists (red arrows)."
+  },
+  "weak_affinity": {
+    "label": "Weak to affinity",
     "help": "Show which of magic, fire, lightning and holy the target is weak to (green arrows) or resists (red arrows)."
   },
   "weak_effects": {
@@ -179,6 +183,18 @@
   "buildup_warn_at": {
     "label": "Warn from (%)",
     "help": "How full a buildup gauge must be, in percent, before its frame flashes."
+  },
+  "health": {
+    "label": "Health bar",
+    "help": "Show the health of the target."
+  },
+  "posture": {
+    "label": "Posture bar",
+    "help": "Show the posture of the target and of a boss."
+  },
+  "stamina": {
+    "label": "Stamina bar",
+    "help": "Show the stamina the target loses when it blocks, under its posture bar. Empty, it is guard broken."
   },
   "boss_bar": {
     "label": "Boss bars",
