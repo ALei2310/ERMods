@@ -5,7 +5,7 @@
 
 Reads the changelog of the version from mods/<crate>/CHANGELOG.md, runs scripts/build-mod.ps1, uploads
 the zip, attaches it to the mod file, pushes the changelog, appends the deploy to .local/manifest.json
-sets the mod's version in version.json, then commits it and pushes main. Needs NEXUS_API_KEY in the environment or in .env, and an
+sets the mod's version in version.json (already committed with the release, else it commits it) and pushes main. Needs NEXUS_API_KEY in the environment or in .env, and an
 entry for the mod in .local/manifest.json (id, internalId, crate, deploys).
 
 The zip goes to the main mod file of the manifest. `--category optional` (or `miscellaneous`) puts it
@@ -102,14 +102,13 @@ def git(*args):
 
 
 def push_versions(crate, version):
-    """Commit version.json and push main: the mods read it from the main branch on GitHub."""
+    """Push main, the mods read version.json from it on GitHub; commit version.json first when the release commit did not."""
     if git("rev-parse", "--abbrev-ref", "HEAD").strip() != "main":
         raise Fail("version.json is updated but not published: switch to main, commit it and push", 4)
-    if not git("status", "--porcelain", "--", "version.json").strip():
-        return
     try:
-        git("add", "version.json")
-        git("commit", "-m", f"chore: version.json {crate} {version}", "--", "version.json")
+        if git("status", "--porcelain", "--", "version.json").strip():
+            git("add", "version.json")
+            git("commit", "-m", f"chore: version.json {crate} {version}", "--", "version.json")
         git("push", "origin", "main")
     except subprocess.CalledProcessError as error:
         raise Fail(f"version.json is updated but not published: {error.stderr.strip()}", 4)
