@@ -192,9 +192,13 @@
     "label": "Thanh posture",
     "help": "Hiện posture của mục tiêu và của boss."
   },
+  "fp": {
+    "label": "Thanh FP",
+    "help": "Hiện FP của mục tiêu dưới thanh máu, với kẻ địch có FP."
+  },
   "stamina": {
     "label": "Thanh stamina",
-    "help": "Hiện stamina mục tiêu mất khi đỡ đòn, dưới thanh posture. Cạn là bị Guard Break."
+    "help": "Hiện stamina mục tiêu mất khi đỡ đòn, dưới thanh máu. Cạn là bị Guard Break."
   },
   "boss_bar": {
     "label": "Thanh của boss",

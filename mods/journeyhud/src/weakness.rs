@@ -40,6 +40,44 @@ pub struct Weakness {
     pub statuses: Vec<(usize, bool)>,
 }
 
+impl std::fmt::Display for Weakness {
+    /// One line for the log, empty parts left out:
+    /// `physical weak Slash x2, Standard; affinity resist Magic; statuses poison, bleed; immune sleep`.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut parts = Vec::new();
+        for (group, list) in [("physical", &self.physical), ("affinity", &self.affinity)] {
+            for (side, weak) in [("weak", true), ("resist", false)] {
+                let names: Vec<String> = list
+                    .iter()
+                    .filter(|&&(_, level)| (level > 0) == weak)
+                    .map(|&(damage, level)| match level.unsigned_abs() {
+                        1 => format!("{damage:?}"),
+                        n => format!("{damage:?} x{n}"),
+                    })
+                    .collect();
+                if !names.is_empty() {
+                    parts.push(format!("{group} {side} {}", names.join(", ")));
+                }
+            }
+        }
+        for (label, immune) in [("statuses", false), ("immune", true)] {
+            let names: Vec<&str> = self
+                .statuses
+                .iter()
+                .filter(|&&(_, is_immune)| is_immune == immune)
+                .map(|&(kind, _)| crate::target::BUILDUP[kind])
+                .collect();
+            if !names.is_empty() {
+                parts.push(format!("{label} {}", names.join(", ")));
+            }
+        }
+        if parts.is_empty() {
+            return f.write_str("nothing to show");
+        }
+        f.write_str(&parts.join("; "))
+    }
+}
+
 /// The weakness of `NpcParam` row `npc_param_id`; `None` when every row of icons is off or the row
 /// cannot be read.
 pub fn read(npc_param_id: i32) -> Option<Weakness> {
@@ -164,6 +202,21 @@ mod tests {
             pick_damage(&PHYSICAL, &[1.0, 1.4, 1.1, 0.65]),
             vec![(Damage::Slash, 2), (Damage::Strike, 1), (Damage::Pierce, -1)]
         );
+    }
+
+    #[test]
+    fn the_log_line_names_what_is_weak_and_resisted_and_leaves_empty_parts_out() {
+        let weakness = Weakness {
+            physical: vec![(Damage::Slash, 2), (Damage::Standard, 1), (Damage::Pierce, -1)],
+            affinity: vec![(Damage::Magic, -2)],
+            statuses: vec![(0, false), (2, false), (5, true)],
+        };
+        assert_eq!(
+            weakness.to_string(),
+            "physical weak Slash x2, Standard; physical resist Pierce; affinity resist Magic x2; statuses poison, bleed; immune sleep"
+        );
+        let empty = Weakness { physical: Vec::new(), affinity: Vec::new(), statuses: Vec::new() };
+        assert_eq!(empty.to_string(), "nothing to show");
     }
 
     #[test]

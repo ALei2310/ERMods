@@ -120,34 +120,34 @@ static DAMAGE_FONT_SIZE: NumberSetting = NumberSetting::whole(
 .stepped(1.0);
 static DAMAGE_NORMAL_SCALE: NumberSetting = NumberSetting::new(
     "DamageNumbers.Fonts.NormalScale",
-    0.25,
-    4.0,
+    0.1,
+    10.0,
     Some(settings::set_normal_scale),
 )
 .stepped(0.05);
 static DAMAGE_CRITICAL_SCALE: NumberSetting = NumberSetting::new(
     "DamageNumbers.Fonts.CriticalScale",
-    0.25,
-    4.0,
+    0.1,
+    10.0,
     Some(settings::set_critical_scale),
 )
 .stepped(0.05);
 static DAMAGE_BURST_SCALE: NumberSetting = NumberSetting::new(
     "DamageNumbers.Fonts.BurstScale",
-    0.25,
-    4.0,
+    0.1,
+    10.0,
     Some(settings::set_burst_scale),
 )
 .stepped(0.05);
 static DAMAGE_EFFECT_SCALE: NumberSetting = NumberSetting::new(
     "DamageNumbers.Fonts.EffectScale",
-    0.25,
-    4.0,
+    0.1,
+    10.0,
     Some(settings::set_effect_scale),
 )
 .stepped(0.05);
 static DAMAGE_SCALE: NumberSetting =
-    NumberSetting::new("DamageNumbers.Scale", 0.5, 3.0, Some(settings::set_damage_scale))
+    NumberSetting::new("DamageNumbers.Scale", 0.1, 10.0, Some(settings::set_damage_scale))
         .stepped(0.1);
 static DAMAGE_DURATION: NumberSetting =
     NumberSetting::new("DamageNumbers.Duration", 0.4, 10.0, Some(settings::set_damage_duration))
@@ -199,19 +199,21 @@ static BUILDUP: Setting = Setting {
     apply: Some(settings::set_buildup),
 };
 static HEALTH: Setting =
-    Setting { key: "Target.Health", format: menu::format_bool, apply: Some(settings::set_health) };
+    Setting { key: "Target.HP", format: menu::format_bool, apply: Some(settings::set_health) };
 static POSTURE: Setting = Setting {
     key: "Target.Posture",
     format: menu::format_bool,
     apply: Some(settings::set_posture),
 };
+static FP: Setting =
+    Setting { key: "Target.FP", format: menu::format_bool, apply: Some(settings::set_fp) };
 static STAMINA: Setting = Setting {
     key: "Target.Stamina",
     format: menu::format_bool,
     apply: Some(settings::set_stamina),
 };
 static PLAYER_SCALE: NumberSetting =
-    NumberSetting::new("HUD.Buildup.Scale", 0.5, 3.0, Some(settings::set_player_scale))
+    NumberSetting::new("HUD.Buildup.Scale", 0.1, 10.0, Some(settings::set_player_scale))
         .stepped(0.1);
 static BUILDUP_WARNING: Setting = Setting {
     key: "HUD.Buildup.Warning",
@@ -222,7 +224,7 @@ static BUILDUP_WARN_AT: NumberSetting =
     NumberSetting::whole("HUD.Buildup.WarnAt", 0.0, 100.0, Some(settings::set_buildup_warn_at))
         .slider(0.0, 100.0, 1.0);
 static RUNE_COUNTER_SCALE: NumberSetting =
-    NumberSetting::new("HUD.RuneCounter.Scale", 0.3, 1.5, Some(settings::set_rune_counter_scale))
+    NumberSetting::new("HUD.RuneCounter.Scale", 0.1, 10.0, Some(settings::set_rune_counter_scale))
         .stepped(0.1);
 static TARGET_OFFSET_X: NumberSetting =
     NumberSetting::whole("Target.OffsetX", -1700.0, 1700.0, Some(settings::set_target_offset_x))
@@ -258,7 +260,7 @@ static WIDTH: NumberSetting =
     NumberSetting::whole("Target.Width", 100.0, 1600.0, Some(settings::set_width))
         .slider(100.0, 800.0, 10.0);
 static SCALE: NumberSetting =
-    NumberSetting::new("Target.Scale", 0.5, 3.0, Some(settings::set_scale)).stepped(0.1);
+    NumberSetting::new("Target.Scale", 0.1, 10.0, Some(settings::set_scale)).stepped(0.1);
 static OFFSET_X: NumberSetting =
     NumberSetting::whole("Minimap.OffsetX", -400.0, 1700.0, Some(settings::set_offset_x))
         .slider(-300.0, 300.0, 5.0);
@@ -362,7 +364,7 @@ static MINIMAP_HIDE_IN_BOSS_FIGHTS: Setting = Setting {
     apply: Some(settings::set_minimap_hide_in_boss_fights),
 };
 static MINIMAP_SCALE: NumberSetting =
-    NumberSetting::new("Minimap.Scale", 0.5, 3.0, Some(settings::set_minimap_scale)).stepped(0.1);
+    NumberSetting::new("Minimap.Scale", 0.1, 10.0, Some(settings::set_minimap_scale)).stepped(0.1);
 static MINIMAP_RANGE: NumberSetting =
     NumberSetting::whole("Minimap.Range", 20.0, 400.0, Some(settings::set_minimap_range))
         .slider(40.0, 200.0, 10.0);
@@ -396,11 +398,12 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
     b.toggle(target, &t("health.label"), &t("health.help"), &HEALTH, || {
         config::get().target.health as u8
     })?;
-    b.toggle(target, &t("posture.label"), &t("posture.help"), &POSTURE, || {
-        config::get().target.posture as u8
-    })?;
+    b.toggle(target, &t("fp.label"), &t("fp.help"), &FP, || config::get().target.fp as u8)?;
     b.toggle(target, &t("stamina.label"), &t("stamina.help"), &STAMINA, || {
         config::get().target.stamina as u8
+    })?;
+    b.toggle(target, &t("posture.label"), &t("posture.help"), &POSTURE, || {
+        config::get().target.posture as u8
     })?;
     b.toggle(target, &t("numbers.label"), &t("numbers.help"), &SHOW_NUMBERS, || {
         config::get().target.numbers as u8
@@ -811,6 +814,7 @@ mod tests {
             &BUILDUP,
             &HEALTH,
             &POSTURE,
+            &FP,
             &STAMINA,
             &BOSS_BAR,
             &ENEMY_HP_BAR,

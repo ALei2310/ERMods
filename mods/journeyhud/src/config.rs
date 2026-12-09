@@ -18,9 +18,11 @@ pub const TEMPLATE: &str = include_str!("../JourneyHUD.toml");
 /// never change.
 const STEPS: &[Step] = &[v1_to_v2, v2_to_v3, v3_to_v4, v4_to_v5];
 
-/// 4 -> 5: `Target.WeakDamage` (the magic, fire, lightning and holy icons) is `Target.WeakAffinity`.
+/// 4 -> 5: `Target.WeakDamage` (the magic, fire, lightning and holy icons) is `Target.WeakAffinity`,
+/// `Target.Health` is `Target.HP`.
 fn v4_to_v5(doc: &mut DocumentMut, template: &DocumentMut) {
     rename_key(doc, template, "Target.WeakDamage", "Target.WeakAffinity");
+    rename_key(doc, template, "Target.Health", "Target.HP");
 }
 
 /// 3 -> 4: the damage numbers' sizes and font have their own section.
@@ -164,10 +166,13 @@ pub struct Target {
     pub width: i32,
     pub scale: f64,
     pub numbers: bool,
+    #[serde(rename = "HP")]
     pub health: bool,
+    #[serde(rename = "FP")]
+    pub fp: bool,
+    pub stamina: bool,
     pub posture: bool,
     pub buildup: bool,
-    pub stamina: bool,
     pub effects: bool,
     pub weak_physical: bool,
     pub weak_affinity: bool,
@@ -448,6 +453,7 @@ ConfigVersion = 4
 
 [Target]
 WeakDamage = false
+Health = false
 ";
         let path =
             std::env::temp_dir().join(format!("journeyhud_migrate4_{}.toml", std::process::id()));
@@ -460,6 +466,7 @@ WeakDamage = false
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
         assert!(!config.target.weak_affinity);
         assert!(!config.target.weak_physical);
+        assert!(!config.target.health);
     }
 
     #[test]

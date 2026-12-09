@@ -174,6 +174,8 @@ const DIVIDER: [f32; 4] = [0.89, 0.89, 0.75, 1.0];
 // block shows against the bar.
 const POISE_CORE: [f32; 4] = [0.38, 0.29, 0.08, 1.0];
 const POISE_EDGE: [f32; 4] = [0.47, 0.37, 0.14, 1.0];
+const FP_CORE: [f32; 4] = [0.14, 0.30, 0.50, 1.0];
+const FP_EDGE: [f32; 4] = [0.22, 0.42, 0.62, 1.0];
 const STAMINA_CORE: [f32; 4] = [0.18, 0.40, 0.14, 1.0];
 const STAMINA_EDGE: [f32; 4] = [0.27, 0.52, 0.22, 1.0];
 /// The bar texture is grayscale and about this bright on average; a color is
@@ -304,10 +306,12 @@ impl ImguiRenderLoop for HudRenderLoop {
         if self.hdr_logged != Some(hdr) {
             self.hdr_logged = Some(hdr);
             logger::log(&format!(
-                "Overlay: colour output {:?} (swap chain colour space {}, set {} time(s), HDRMode {:?})",
+                "Overlay: colour output {:?} (swap chain colour space {}, set {} time(s), buffer format {}, display colour space {}, HDRMode {:?})",
                 hdr.applied,
                 hdr.color_space,
                 hdr.calls,
+                hdr.format,
+                hdr.display_color_space,
                 config::get().rendering.hdr_mode,
             ));
         }
@@ -777,7 +781,7 @@ fn draw_bars(
     let s = layout.s;
     let right = left + width;
     let mut bottom = y;
-    let mut rects = [None; 3];
+    let mut rects = [None; 4];
     let top_of_next = |bottom: f32| if bottom > y { bottom + BAR_GAP * s } else { y };
     if settings::health() {
         let hp_bottom = y + HP_HEIGHT * s;
@@ -803,19 +807,26 @@ fn draw_bars(
         bottom = hp_bottom;
         rects[0] = Some([left, right, y, hp_bottom]);
     }
-    if let Some(poise) = target.poise {
+    if let Some(fp) = target.fp {
         let top = top_of_next(bottom);
         bottom = top + POISE_HEIGHT * s;
         let rect = [left, right, top, bottom];
-        draw_poise_bar(ui, draw, poise, poise_trail, rect, layout);
+        draw_value_bar(ui, draw, fp, [FP_CORE, FP_EDGE], rect, layout);
         rects[1] = Some(rect);
     }
     if let Some(stamina) = target.stamina {
         let top = top_of_next(bottom);
         bottom = top + POISE_HEIGHT * s;
         let rect = [left, right, top, bottom];
-        draw_stamina_bar(ui, draw, stamina, rect, layout);
+        draw_value_bar(ui, draw, stamina, [STAMINA_CORE, STAMINA_EDGE], rect, layout);
         rects[2] = Some(rect);
+    }
+    if let Some(poise) = target.poise {
+        let top = top_of_next(bottom);
+        bottom = top + POISE_HEIGHT * s;
+        let rect = [left, right, top, bottom];
+        draw_poise_bar(ui, draw, poise, poise_trail, rect, layout);
+        rects[3] = Some(rect);
     }
     // A frame for each bar, drawn over all so one bar's does not hide the next.
     for rect in rects.into_iter().flatten() {
@@ -824,31 +835,33 @@ fn draw_bars(
     bottom
 }
 
-/// The stamina bar in `[left, right, top, bottom]`: no trail, as it only drains and refills.
-fn draw_stamina_bar(
+/// A bar of `core` and `edge` colors in `[left, right, top, bottom]`, for the FP and the stamina: no
+/// trail, as they only drain and refill.
+fn draw_value_bar(
     ui: &Ui,
     draw: &DrawListMut<'_>,
-    (stamina, max): (f32, f32),
+    (value, max): (f32, f32),
+    [core, edge]: [[f32; 4]; 2],
     [left, right, top, bottom]: [f32; 4],
     layout: &Layout,
 ) {
     let s = layout.s;
-    let stamina_bar = Bar {
+    let value_bar = Bar {
         from: [left, top],
         to: [right, bottom],
-        fraction: stamina / max,
+        fraction: value / max,
         trail: None,
         trail_tint: TRAIL_TINT,
         trail_color: TRAIL_COLOR,
         glow: 0.0,
-        core: STAMINA_CORE,
-        edge: STAMINA_EDGE,
+        core,
+        edge,
         s,
         textures: layout.textures,
     };
-    draw_bar(draw, &stamina_bar);
+    draw_bar(draw, &value_bar);
     if layout.show_numbers {
-        let label = format!("{stamina:.0} / {max:.0}");
+        let label = format!("{value:.0} / {max:.0}");
         draw_bar_number(ui, &label, [left, right, top, bottom], BAR_NUMBER * s, s);
     }
 }

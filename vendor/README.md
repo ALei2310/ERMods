@@ -10,7 +10,9 @@ One local change, everything else is upstream:
 
 - `src/color.rs` (new): `hudhook::color::set` chooses how the DX12 pixel shader converts the
   overlay's sRGB colours for an HDR swap chain (`Sdr` = upstream behaviour, `Auto`, `Hdr10`,
-  `ScRgb`), `applied()` tells what a pipeline ended up using.
+  `ScRgb`), `applied()` tells what a pipeline ended up using. `status()` also gives the format of the
+  swap chain's buffers and the colour space of its display (`observe`, called each frame from
+  `render_game_frame`), for the log only.
 - `src/renderer/backend/dx12.rs`: the pixel shader comes from `color::pixel_shader`.
 - `src/hooks/dx12.rs`: `init_pipeline` calls `color::resolve` with the game's swap chain.
 - `src/hooks/dx12.rs` (same file): the hook logs the swap chains, queues and the module of the dummy swap

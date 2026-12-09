@@ -22,7 +22,7 @@ use windows::Win32::Graphics::Dxgi::Common::{
     DXGI_COLOR_SPACE_RGB_FULL_G10_NONE_P709, DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020,
     DXGI_COLOR_SPACE_RGB_STUDIO_G2084_NONE_P2020,
 };
-use windows::Win32::Graphics::Dxgi::IDXGISwapChain3;
+use windows::Win32::Graphics::Dxgi::{IDXGIOutput6, IDXGISwapChain3};
 use windows::Win32::System::Memory::{VirtualProtect, PAGE_READWRITE};
 
 /// What the host asks for.
@@ -70,11 +70,19 @@ pub struct Status {
     pub color_space: i32,
     /// How many `SetColorSpace1` calls were seen.
     pub calls: u32,
+    /// The `DXGI_FORMAT` value of the swap chain's buffers, or -1 before the first frame.
+    pub format: i32,
+    /// The `DXGI_COLOR_SPACE_TYPE` value of the display the game window is on (12 or 14 when it
+    /// is in HDR mode), or -1 when DXGI does not say. For the log only: it never picks the conversion.
+    pub display_color_space: i32,
 }
 
 static SETTINGS: Mutex<Settings> = Mutex::new(Settings { mode: Mode::Sdr, brightness: 1.0, gamma: 1.0 });
 static COLOR_SPACE: AtomicI32 = AtomicI32::new(-1);
 static CALLS: AtomicU32 = AtomicU32::new(0);
+static FORMAT: AtomicI32 = AtomicI32::new(-1);
+static DISPLAY_COLOR_SPACE: AtomicI32 = AtomicI32::new(-1);
+static OBSERVED: AtomicU32 = AtomicU32::new(0);
 static ORIGINAL: AtomicUsize = AtomicUsize::new(0);
 static PATCHED: AtomicBool = AtomicBool::new(false);
 
@@ -109,6 +117,30 @@ pub fn status() -> Status {
         applied: applied_for(SETTINGS.lock().mode, color_space),
         color_space,
         calls: CALLS.load(Ordering::Relaxed),
+        format: FORMAT.load(Ordering::Relaxed),
+        display_color_space: DISPLAY_COLOR_SPACE.load(Ordering::Relaxed),
+    }
+}
+
+/// Notes the format of the swap chain's buffers and the colour space of its display, for
+/// [`status`]; the display is asked every 120 calls (and the first), as it changes when the
+/// player switches Windows' HDR on or off.
+pub(crate) fn observe(swap_chain: &IDXGISwapChain3) {
+    // SAFETY: plain DXGI queries on a live swap chain.
+    unsafe {
+        if let Ok(desc) = swap_chain.GetDesc() {
+            FORMAT.store(desc.BufferDesc.Format.0, Ordering::Relaxed);
+        }
+        if OBSERVED.fetch_add(1, Ordering::Relaxed) % 120 != 0 {
+            return;
+        }
+        let space = swap_chain
+            .GetContainingOutput()
+            .ok()
+            .and_then(|output| output.cast::<IDXGIOutput6>().ok())
+            .and_then(|output| output.GetDesc1().ok())
+            .map_or(-1, |desc| desc.ColorSpace.0);
+        DISPLAY_COLOR_SPACE.store(space, Ordering::Relaxed);
     }
 }
 

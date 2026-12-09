@@ -1193,6 +1193,7 @@ unsafe fn render_game_frame(swap_chain_slot: *mut *mut c_void) -> Result<()> {
             crate::color::patch_set_color_space1(&swap_chain3);
         }
     }
+    crate::color::observe(&swap_chain3);
 
     render(&swap_chain3)
 }

@@ -192,9 +192,13 @@
     "label": "Posture bar",
     "help": "Show the posture of the target and of a boss."
   },
+  "fp": {
+    "label": "FP bar",
+    "help": "Show the FP of the target under its health bar, for the enemies that have any."
+  },
   "stamina": {
     "label": "Stamina bar",
-    "help": "Show the stamina the target loses when it blocks, under its posture bar. Empty, it is guard broken."
+    "help": "Show the stamina the target loses when it blocks, under its health bar. Empty, it is guard broken."
   },
   "boss_bar": {
     "label": "Boss bars",

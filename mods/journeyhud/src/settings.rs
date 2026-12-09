@@ -89,6 +89,7 @@ static SHOW_NUMBERS: AtomicBool = AtomicBool::new(true);
 static BUILDUP: AtomicBool = AtomicBool::new(true);
 static HEALTH: AtomicBool = AtomicBool::new(true);
 static POSTURE: AtomicBool = AtomicBool::new(true);
+static FP: AtomicBool = AtomicBool::new(true);
 static STAMINA: AtomicBool = AtomicBool::new(false);
 static BOSS_BAR: AtomicBool = AtomicBool::new(true);
 static ENEMY_HP_BAR: AtomicBool = AtomicBool::new(true);
@@ -201,6 +202,7 @@ pub fn load(config: &Config) {
     set_buildup(target.buildup as u8);
     set_health(target.health as u8);
     set_posture(target.posture as u8);
+    set_fp(target.fp as u8);
     set_stamina(target.stamina as u8);
     set_boss_bar(target.boss_bar as u8);
     set_enemy_hp_bar(config.hud.enemy_hp_bar as u8);
@@ -352,6 +354,11 @@ pub fn health() -> bool {
 /// Whether the posture bar of the target and of a boss is shown.
 pub fn posture() -> bool {
     POSTURE.load(Ordering::Relaxed)
+}
+
+/// Whether the target's FP bar is shown.
+pub fn fp() -> bool {
+    FP.load(Ordering::Relaxed)
 }
 
 /// Whether the target's stamina bar (what blocking drains) is shown.
@@ -679,7 +686,7 @@ pub fn set_damage_font_size(value: f64) {
 
 fn set_group_scale(group: NumberGroup, value: f64) {
     DAMAGE_GROUP_SCALES[group as usize]
-        .store((value.clamp(0.25, 4.0) as f32).to_bits(), Ordering::Relaxed);
+        .store((value.clamp(0.1, 10.0) as f32).to_bits(), Ordering::Relaxed);
 }
 
 pub fn set_normal_scale(value: f64) {
@@ -699,7 +706,7 @@ pub fn set_effect_scale(value: f64) {
 }
 
 pub fn set_damage_scale(value: f64) {
-    DAMAGE_SCALE.store((value.clamp(0.5, 3.0) as f32).to_bits(), Ordering::Relaxed);
+    DAMAGE_SCALE.store((value.clamp(0.1, 10.0) as f32).to_bits(), Ordering::Relaxed);
 }
 
 pub fn set_damage_duration(value: f64) {
@@ -787,7 +794,7 @@ pub fn set_buildup_warn_at(value: f64) {
 }
 
 pub fn set_player_scale(value: f64) {
-    PLAYER_SCALE.store((value as f32).clamp(0.5, 3.0).to_bits(), Ordering::Relaxed);
+    PLAYER_SCALE.store((value as f32).clamp(0.1, 10.0).to_bits(), Ordering::Relaxed);
 }
 
 pub fn set_player_offset_x(value: f64) {
@@ -807,7 +814,7 @@ pub fn set_rune_offset_y(value: f64) {
 }
 
 pub fn set_rune_counter_scale(value: f64) {
-    RUNE_COUNTER_SCALE.store((value as f32).clamp(0.3, 1.5).to_bits(), Ordering::Relaxed);
+    RUNE_COUNTER_SCALE.store((value as f32).clamp(0.1, 10.0).to_bits(), Ordering::Relaxed);
 }
 
 pub fn set_rune_counter(value: u8) {
@@ -839,6 +846,10 @@ pub fn set_posture(value: u8) {
     POSTURE.store(value != 0, Ordering::Relaxed);
 }
 
+pub fn set_fp(value: u8) {
+    FP.store(value != 0, Ordering::Relaxed);
+}
+
 pub fn set_stamina(value: u8) {
     STAMINA.store(value != 0, Ordering::Relaxed);
 }
@@ -868,11 +879,11 @@ pub fn set_target_offset_y(value: f64) {
 }
 
 pub fn set_minimap_scale(value: f64) {
-    MINIMAP_SCALE.store((value as f32).clamp(0.5, 3.0).to_bits(), Ordering::Relaxed);
+    MINIMAP_SCALE.store((value as f32).clamp(0.1, 10.0).to_bits(), Ordering::Relaxed);
 }
 
 pub fn set_scale(value: f64) {
-    SCALE.store((value as f32).clamp(0.5, 3.0).to_bits(), Ordering::Relaxed);
+    SCALE.store((value as f32).clamp(0.1, 10.0).to_bits(), Ordering::Relaxed);
 }
 
 pub fn set_minimap_enabled(value: u8) {

@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Added an enemy stamina bar.
+- Added enemy FP and stamina bars.
 - Added physical damage types to the weaknesses, off by default.
 
 ## [1.8.0] - 2026-12-06

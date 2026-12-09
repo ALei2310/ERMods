@@ -90,6 +90,8 @@ pub struct Target {
     pub max_hp: i32,
     /// `None` when the bar is off or the enemy has no poise bar (max is 0).
     pub poise: Option<(f32, f32)>,
+    /// The enemy's FP; `None` when the bar is off or the enemy has none (max is 0, as for most).
+    pub fp: Option<(f32, f32)>,
     /// The stamina that blocking drains; `None` when the bar is off or the enemy has none (max is 0).
     pub stamina: Option<(f32, f32)>,
     /// The statuses that have started to build up and can still afflict the enemy.
@@ -179,7 +181,7 @@ pub fn run() {
                                 t.npc_param_id, t.hp, t.max_hp, t.poise
                             ));
                             if let Some(weakness) = &t.weakness {
-                                logger::log(&format!("Weakness: {weakness:?}"));
+                                logger::log(&format!("Weakness: {weakness}"));
                             }
                         }
                         None => logger::log("Target: none"),
@@ -352,6 +354,8 @@ fn read() -> Option<Target> {
             && armor.sa_durability_max > 0.0
             && armor.sa_durability_max.is_finite())
         .then_some((armor.sa_durability.max(0.0), armor.sa_durability_max)),
+        fp: (settings::fp() && data.max_fp > 0)
+            .then_some((data.fp.max(0) as f32, data.max_fp as f32)),
         stamina: (settings::stamina() && data.max_stamina > 0)
             .then_some((data.stamina.max(0) as f32, data.max_stamina as f32)),
         buildup: if settings::buildup() { read_buildup(chr) } else { Vec::new() },
