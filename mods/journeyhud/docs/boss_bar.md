@@ -120,3 +120,15 @@ put the lowered bar at the edge of the screen: the movie edit shortens the drop 
 y 990 whatever the pack does, and `drop_px()` stays the drop from the vanilla place.
 
 The rune counter request is in [rune_counter.md](rune_counter.md).
+
+## FP and stamina rows
+
+Under the posture bar, a row for the boss's FP and stamina (`Target.FP`, `Target.Stamina`, the same
+`ChrDataModule` fields as the target panel): one bar over the whole row, or FP at the left and stamina at the
+right with the right one filling from its right end, so both drain from the middle. The row sits `BOSS_BAR_GAP`
+under the posture bar, with the game's line between them drawn again (cap and ornament, up and down). Bars end
+where the game's fill ends (`BOSS_FILL_START` and `BOSS_FILL_END`, measured on screenshots).
+
+The glow at the end of the game's health bar is `MENU_FL_BarDeco_Boss` (smooth fade, white edge at column 89.5),
+not `BarEdge` or `BarEdge2` (whose fade has sparkles); the bars under it end with the same sprite. Almost no
+boss has FP in `NpcParam` (`mp` is 0), so the FP half is rare in practice; stamina is nearly always there.

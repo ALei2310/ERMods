@@ -112,6 +112,9 @@ pub struct Boss {
     pub max_hp: i32,
     /// The value and the maximum of the posture; `None` for a boss without a posture bar.
     pub poise: Option<(f32, f32)>,
+    /// As for the target.
+    pub fp: Option<(f32, f32)>,
+    pub stamina: Option<(f32, f32)>,
     /// The effects it has that show an icon, as for the target.
     pub effects: Vec<Effect>,
     /// What it is weak to, as for the target.
@@ -308,6 +311,12 @@ fn read_bosses() -> Vec<Boss> {
                     && armor.sa_durability_max > 0.0
                     && armor.sa_durability_max.is_finite())
                 .then_some((armor.sa_durability.max(0.0), armor.sa_durability_max)),
+                fp: (settings::fp() && chr.modules.data.max_fp > 0)
+                    .then_some((chr.modules.data.fp.max(0) as f32, chr.modules.data.max_fp as f32)),
+                stamina: (settings::stamina() && chr.modules.data.max_stamina > 0).then_some((
+                    chr.modules.data.stamina.max(0) as f32,
+                    chr.modules.data.max_stamina as f32,
+                )),
                 effects: if settings::effects_target() {
                     shown_effects(read_effects(chr), MAX_EFFECTS)
                 } else {

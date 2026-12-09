@@ -2,7 +2,7 @@
 
 # JourneyHUD
 
-**Minimap trên bản đồ thế giới, cùng máu, posture và tích tụ trạng thái của mục tiêu đang khoá.**
+**Minimap trên bản đồ thế giới, cùng máu, FP, stamina, posture và tích tụ trạng thái của mục tiêu đang khoá.**
 
 [English](README.md)
 
@@ -17,7 +17,7 @@
 ## Giới thiệu
 
 JourneyHUD vẽ một HUD gọn ở góc trên bên phải: một minimap tròn trên chính bản đồ thế giới của game, và
-bên dưới là máu, posture, tích tụ trạng thái và hiệu ứng đang chạy của kẻ địch bạn đang khoá, kèm điểm yếu
+bên dưới là máu, FP, stamina, posture, tích tụ trạng thái và hiệu ứng đang chạy của kẻ địch bạn đang khoá, kèm điểm yếu
 của nó (mục `[LockOn]` cho phép khoá cả vào spirit của bạn và NPC). Mod cũng hiện thời gian còn lại dưới các icon trạng thái của bạn. Chạy được ở chế độ offline và Seamless Co-op, cần game
 chạy DX12.
 

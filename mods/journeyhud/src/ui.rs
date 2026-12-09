@@ -95,6 +95,9 @@ const GAUGE_UNDER_ICONS_GAP: f32 = 6.0;
 const BOSS_BAR_LEFT: f32 = 466.0;
 const BOSS_BAR_WIDTH: f32 = 999.0;
 const BOSS_BAR_BOTTOM: f32 = 876.0;
+/// The bars under it start and end this far from the line's ends, where the fill of the game's bar does.
+const BOSS_FILL_START: f32 = -0.5;
+const BOSS_FILL_END: f32 = -3.0;
 const BOSS_BAR_GAP: f32 = 3.0;
 /// The fill of the game's boss bar is this high; the line it has under it is this far above the
 /// posture bar.
@@ -106,6 +109,8 @@ const BOSS_BAR_PITCH: f32 = 55.0;
 const BOSS_SLOTS: usize = 3;
 /// Scale of the textures of the game's boss bar line: its cap (art 39 texels wide) is about 18 px.
 const BOSS_DECO_SCALE: f32 = 0.46;
+/// Scale of the glow at the end of the game's boss bar, measured on its fade (about 30 px long at 1440p).
+const BOSS_GLOW_SCALE: f32 = 0.36;
 /// The icon fades over its last seconds.
 const EFFECT_FADE_SECONDS: f32 = 5.0;
 /// One color per status, in the order of `target::BUILDUP`.
@@ -174,10 +179,10 @@ const DIVIDER: [f32; 4] = [0.89, 0.89, 0.75, 1.0];
 // block shows against the bar.
 const POISE_CORE: [f32; 4] = [0.38, 0.29, 0.08, 1.0];
 const POISE_EDGE: [f32; 4] = [0.47, 0.37, 0.14, 1.0];
-const FP_CORE: [f32; 4] = [0.14, 0.30, 0.50, 1.0];
-const FP_EDGE: [f32; 4] = [0.22, 0.42, 0.62, 1.0];
-const STAMINA_CORE: [f32; 4] = [0.18, 0.40, 0.14, 1.0];
-const STAMINA_EDGE: [f32; 4] = [0.27, 0.52, 0.22, 1.0];
+const FP_CORE: [f32; 4] = [0.135, 0.316, 0.41, 1.0];
+const FP_EDGE: [f32; 4] = [0.32, 0.43, 0.44, 1.0];
+const STAMINA_CORE: [f32; 4] = [0.135, 0.315, 0.212, 1.0];
+const STAMINA_EDGE: [f32; 4] = [0.34, 0.42, 0.31, 1.0];
 /// The bar texture is grayscale and about this bright on average; a color is
 /// divided by it so the tinted result lands on the sampled color.
 const TEXTURE_LEVEL: f32 = 0.86;
@@ -509,6 +514,8 @@ struct Bar<'a> {
     from: [f32; 2],
     to: [f32; 2],
     fraction: f32,
+    /// The fill is anchored at the right end, so it drains from the left.
+    from_right: bool,
     /// Where the block of just-lost health ends, as a fraction.
     trail: Option<f32>,
     /// The color of that block: tinted over the bar's texture, and flat when there is none.
@@ -649,6 +656,24 @@ fn draw_row_icon(
     width
 }
 
+/// The statuses of `weakness` that fit a row and that the game has an icon for, so that one without
+/// leaves no gap.
+fn status_icons(
+    weakness: &Weakness,
+    row: &WeaknessRow,
+    layout: &Layout,
+) -> Vec<(IconTexture, usize, bool)> {
+    weakness
+        .statuses
+        .iter()
+        .take(row.per_row)
+        .filter_map(|&(kind, immune)| {
+            let icon = if immune { Icon::immune(kind) } else { Icon::buildup(kind) };
+            Some((icon.and_then(|icon| layout.icons?.icon(icon))?, kind, immune))
+        })
+        .collect()
+}
+
 /// The statuses of `weakness` with the time of those in `timed` under their icons; returns the
 /// height of the row.
 fn draw_status_row(
@@ -661,11 +686,7 @@ fn draw_status_row(
 ) -> f32 {
     let s = layout.s;
     let mut times = false;
-    for (i, &(kind, immune)) in weakness.statuses.iter().take(row.per_row).enumerate() {
-        let icon = if immune { Icon::immune(kind) } else { Icon::buildup(kind) };
-        let Some(icon) = icon.and_then(|icon| layout.icons?.icon(icon)) else {
-            continue;
-        };
+    for (i, &(icon, kind, immune)) in status_icons(weakness, row, layout).iter().enumerate() {
         let center = row.center(i);
         draw_row_icon(draw, icon, row, center, if immune { IMMUNE_ALPHA } else { 1.0 });
         let left_over = timed
@@ -790,6 +811,7 @@ fn draw_bars(
             from: [left, y],
             to: [right, hp_bottom],
             fraction: target.hp as f32 / max_hp,
+            from_right: false,
             trail: (trail.from > target.hp as f32).then(|| trail.from / max_hp),
             trail_tint: TRAIL_TINT,
             trail_color: TRAIL_COLOR,
@@ -811,14 +833,14 @@ fn draw_bars(
         let top = top_of_next(bottom);
         bottom = top + POISE_HEIGHT * s;
         let rect = [left, right, top, bottom];
-        draw_value_bar(ui, draw, fp, [FP_CORE, FP_EDGE], rect, layout);
+        draw_value_bar(ui, draw, fp, [FP_CORE, FP_EDGE], rect, false, layout);
         rects[1] = Some(rect);
     }
     if let Some(stamina) = target.stamina {
         let top = top_of_next(bottom);
         bottom = top + POISE_HEIGHT * s;
         let rect = [left, right, top, bottom];
-        draw_value_bar(ui, draw, stamina, [STAMINA_CORE, STAMINA_EDGE], rect, layout);
+        draw_value_bar(ui, draw, stamina, [STAMINA_CORE, STAMINA_EDGE], rect, false, layout);
         rects[2] = Some(rect);
     }
     if let Some(poise) = target.poise {
@@ -843,6 +865,7 @@ fn draw_value_bar(
     (value, max): (f32, f32),
     [core, edge]: [[f32; 4]; 2],
     [left, right, top, bottom]: [f32; 4],
+    from_right: bool,
     layout: &Layout,
 ) {
     let s = layout.s;
@@ -850,6 +873,7 @@ fn draw_value_bar(
         from: [left, top],
         to: [right, bottom],
         fraction: value / max,
+        from_right,
         trail: None,
         trail_tint: TRAIL_TINT,
         trail_color: TRAIL_COLOR,
@@ -880,6 +904,7 @@ fn draw_poise_bar(
         from: [left, top],
         to: [right, bottom],
         fraction: poise / max,
+        from_right: false,
         trail: (poise_trail.from > poise).then(|| poise_trail.from / max),
         trail_tint: TRAIL_TINT,
         trail_color: TRAIL_COLOR,
@@ -918,7 +943,16 @@ fn draw_boss(ui: &Ui, boss: &Boss, trail: &Trail, layout: &Layout) {
     // right end the statuses it is weak to with their time, then its other effects.
     let size = s * TARGET_EFFECTS_SCALE;
     let poise_height = if boss.poise.is_some() { POISE_HEIGHT * s } else { 0.0 };
-    let row_top = top + poise_height + EFFECTS_GAP * s;
+    let values: Vec<_> =
+        [(boss.fp, [FP_CORE, FP_EDGE]), (boss.stamina, [STAMINA_CORE, STAMINA_EDGE])]
+            .into_iter()
+            .filter_map(|(value, colors)| value.map(|value| (value, colors)))
+            .collect();
+    let values_top =
+        if boss.poise.is_some() { top + poise_height + BOSS_BAR_GAP * res } else { top };
+    let values_bottom = values_top + POISE_HEIGHT * s;
+    let bars_bottom = if values.is_empty() { top + poise_height } else { values_bottom };
+    let row_top = bars_bottom + EFFECTS_GAP * s;
     let mut effects = Cow::Borrowed(boss.effects.as_slice());
     let mut effects_right = right;
     if let Some(weakness) = &boss.weakness {
@@ -930,7 +964,7 @@ fn draw_boss(ui: &Ui, boss: &Boss, trail: &Trail, layout: &Layout) {
         if settings::weak_effects() && !weakness.statuses.is_empty() {
             let row = WeaknessRow::new(right, row_top, false, room, s);
             draw_status_row(ui, &draw, weakness, &boss.effects, &row, layout);
-            effects_right -= weakness.statuses.len().min(row.per_row) as f32 * row.cell;
+            effects_right -= status_icons(weakness, &row, layout).len() as f32 * row.cell;
             effects = Cow::Owned(without_weak_statuses(&boss.effects, weakness));
         }
     }
@@ -945,39 +979,85 @@ fn draw_boss(ui: &Ui, boss: &Boss, trail: &Trail, layout: &Layout) {
         };
         draw_effects(ui, &draw, &effects, cells, layout);
     }
-    let Some(poise) = boss.poise else {
-        return;
-    };
-    let bottom = top + POISE_HEIGHT * s;
-    draw_poise_bar(ui, &draw, poise, trail, [left, right, top, bottom], layout);
+    // These bars start and end where the game's bar fill does, a little inside its line.
+    let bars_left = left + BOSS_FILL_START * res;
+    let bars_right = right + BOSS_FILL_END * res;
+    // Side by side the two bars drain from the middle outwards: the right one is the left one's mirror.
+    let middle = (bars_left + bars_right) / 2.0;
+    for (i, &(value, colors)) in values.iter().enumerate() {
+        let (from, to) = match (values.len(), i) {
+            (1, _) => (bars_left, bars_right),
+            (_, 0) => (bars_left, middle),
+            _ => (middle, bars_right),
+        };
+        let rect = [from, to, values_top, values_bottom];
+        draw_value_bar(ui, &draw, value, colors, rect, values.len() == 2 && i == 1, layout);
+    }
+    if let Some(poise) = boss.poise {
+        let bottom = top + POISE_HEIGHT * s;
+        draw_poise_bar(ui, &draw, poise, trail, [bars_left, bars_right, top, bottom], layout);
+    }
     let Some(textures) = layout.textures else {
         return;
     };
+    // Like the end of the game's own bar above them.
+    if boss.poise.is_some() {
+        draw_boss_glow(&draw, textures, bars_right, top + POISE_HEIGHT * s / 2.0, res);
+    }
+    if !values.is_empty() {
+        draw_boss_glow(&draw, textures, bars_right, (values_top + values_bottom) / 2.0, res);
+    }
+    if boss.poise.is_some() || !values.is_empty() {
+        draw_deco(&draw, textures, [left, right], top - BOSS_LINE_ABOVE * res, res, true);
+    }
+    if boss.poise.is_some() && !values.is_empty() {
+        let line_y = values_top - BOSS_LINE_ABOVE * res;
+        draw_deco(&draw, textures, [left, right], line_y, res, true);
+        draw_deco(&draw, textures, [left, right], line_y, res, false);
+    }
+}
+
+/// The game's line under its boss bar from `left` to `right`, with its cap at the left end and its
+/// ornament at the right, on `line_y`. They rise from the line as the game draws them, or hang
+/// from it upside down for the bar under it (`upside_down`).
+fn draw_deco(
+    draw: &DrawListMut<'_>,
+    textures: &Textures,
+    [left, right]: [f32; 2],
+    line_y: f32,
+    res: f32,
+    upside_down: bool,
+) {
     let k = BOSS_DECO_SCALE * res;
     let [cap_w, cap_h] = textures::DECO_LEFT_SIZE;
     let [_, art_right, _, art_bottom] = textures::DECO_ART;
-    // The game's line is a little above the bar. Upside down, the cap's base (its old bottom row)
-    // is at the top and goes on it.
-    let line_y = top - BOSS_LINE_ABOVE * res;
-    let y0 = line_y - (cap_h - art_bottom) * k;
+    let [line_w, line_h] = textures::DECO_SIZE;
+    // The cap's base is its bottom row and goes on the line; upside down, that row is at the top.
+    let (cap_y, line_row_y, v0, v1) = if upside_down {
+        (
+            line_y - (cap_h - art_bottom) * k,
+            line_y - (line_h - textures::DECO_LINE_ROW) * k,
+            1.0,
+            0.0,
+        )
+    } else {
+        (line_y - art_bottom * k, line_y - textures::DECO_LINE_ROW * k, 0.0, 1.0)
+    };
     // The game's cap ends a little inside its bar.
     let x0 = left + 2.5 * res - art_right * k;
     let white = fade([1.0, 1.0, 1.0, 1.0]);
-    draw.add_image(textures.deco_left, [x0, y0], [x0 + cap_w * k, y0 + cap_h * k])
-        .uv_min([0.0, 1.0])
-        .uv_max([1.0, 0.0])
+    draw.add_image(textures.deco_left, [x0, cap_y], [x0 + cap_w * k, cap_y + cap_h * k])
+        .uv_min([0.0, v0])
+        .uv_max([1.0, v1])
         .col(white)
         .build();
-    // The end of the line with its ornament, upside down with the line on the game's: the part of
-    // the texture that spans from the cap to the right end of the bar.
-    let [line_w, line_h] = textures::DECO_SIZE;
+    // The end of the line with its ornament: the part of the texture that spans from the cap to
+    // the right end of the bar.
     let x_end = right + (line_w - textures::DECO_ART_END) * k;
-    let x_start = left;
-    let u0 = 1.0 - (x_end - x_start) / k / line_w;
-    let y1 = line_y - (line_h - textures::DECO_LINE_ROW) * k;
-    draw.add_image(textures.deco, [x_start, y1], [x_end, y1 + line_h * k])
-        .uv_min([u0, 1.0])
-        .uv_max([1.0, 0.0])
+    let u0 = 1.0 - (x_end - left) / k / line_w;
+    draw.add_image(textures.deco, [left, line_row_y], [x_end, line_row_y + line_h * k])
+        .uv_min([u0, v0])
+        .uv_max([1.0, v1])
         .col(white)
         .build();
 }
@@ -1156,7 +1236,15 @@ fn draw_effects(
     layout: &Layout,
 ) {
     let (s, [edge, top]) = (cells.s, cells.origin);
-    let shown = target::shown_effects(effects.to_vec(), cells.per_row * EFFECT_ROWS);
+    // An effect the game has no picture for would leave an empty cell, at the end of the row.
+    let has_picture = |effect: &Effect| {
+        effect.kind.and_then(Icon::buildup).and_then(|icon| layout.icons?.icon(icon)).is_some()
+            || layout.icons.and_then(|map| map.status_icon(effect.icon)).is_some()
+    };
+    let shown = target::shown_effects(
+        effects.iter().copied().filter(has_picture).collect(),
+        cells.per_row * EFFECT_ROWS,
+    );
     for (i, effect) in shown.iter().enumerate() {
         let (row, column) = (i / cells.per_row, i % cells.per_row);
         let (x0, x1) = if cells.right_aligned {
@@ -1241,6 +1329,7 @@ fn draw_buildup(
         from: [left, middle - half],
         to: [bar_right, middle + half],
         fraction: buildup.built as f32 / buildup.max as f32,
+        from_right: false,
         trail: None,
         trail_tint: TRAIL_TINT,
         trail_color: TRAIL_COLOR,
@@ -1299,36 +1388,44 @@ fn textured_bar(draw: &DrawListMut<'_>, bar: &Bar<'_>, textures: &Textures) {
         ])
     };
 
+    let [u_start, u_end] = textures::BAR_U;
+    let u = |fraction: f32| u_start + fraction * (u_end - u_start);
     draw.add_image(textures.background, [from[0], top], [to[0], bottom])
+        .uv_min([u_start, 0.0])
+        .uv_max([u_end, 1.0])
         .col(fade(BACKGROUND_TINT))
         .build();
 
     let fraction = bar.fraction.clamp(0.0, 1.0);
     let end = from[0] + width * fraction;
+    if bar.from_right {
+        if fraction > 0.0 {
+            draw.add_image(textures.bar, [to[0] - width * fraction, top], [to[0], bottom])
+                .uv_min([u_start, 0.0])
+                .uv_max([u(fraction), 1.0])
+                .col(tint(bar.core))
+                .build();
+        }
+        return;
+    }
     if let Some(trail) = bar.trail {
         let trail = trail.clamp(fraction, 1.0);
         draw.add_image(textures.bar, [end, top], [from[0] + width * trail, bottom])
-            .uv_min([fraction, 0.0])
-            .uv_max([trail, 1.0])
+            .uv_min([u(fraction), 0.0])
+            .uv_max([u(trail), 1.0])
             .col(fade(bar.trail_tint))
             .build();
     }
     if fraction > 0.0 {
         draw.add_image(textures.bar, [from[0], top], [end, bottom])
-            .uv_max([fraction, 1.0])
+            .uv_min([u_start, 0.0])
+            .uv_max([u(fraction), 1.0])
             .col(tint(bar.core))
             .build();
     }
     if bar.trail.is_some() && fraction > 0.0 {
+        draw_edge(draw, textures, end, [from[1], to[1]]);
         let middle = (from[1] + to[1]) / 2.0;
-        let [edge_w, edge_h] = textures::EDGE_SIZE.map(|v| v * unit);
-        draw.add_image(
-            textures.edge,
-            [end - edge_w / 2.0, middle - edge_h / 2.0],
-            [end + edge_w / 2.0, middle + edge_h / 2.0],
-        )
-        .col(fade([1.0, 1.0, 1.0, 1.0]))
-        .build();
         if bar.glow > 0.0 {
             let [glow_w, glow_h] = textures::GLOW_SIZE.map(|v| v * unit);
             let right = end + textures::GLOW_TAIL * unit;
@@ -1343,11 +1440,45 @@ fn textured_bar(draw: &DrawListMut<'_>, bar: &Bar<'_>, textures: &Textures) {
     }
 }
 
+/// The glow and white edge at the end of the game's boss health bar, with the middle of the edge on
+/// `x` and the glow stretching to the left, centered on `middle` vertically.
+fn draw_boss_glow(draw: &DrawListMut<'_>, textures: &Textures, x: f32, middle: f32, res: f32) {
+    let k = BOSS_GLOW_SCALE * res;
+    let [width, height] = textures::BOSS_GLOW_SIZE;
+    let left = x - textures::BOSS_GLOW_EDGE * k;
+    draw.add_image(
+        textures.boss_glow,
+        [left, middle - height * k / 2.0],
+        [left + width * k, middle + height * k / 2.0],
+    )
+    .col(fade([1.0, 1.0, 1.0, 1.0]))
+    .build();
+}
+
+/// The game's end piece of a bar centered on `x`, for a bar spanning `[top, bottom]`.
+fn draw_edge(draw: &DrawListMut<'_>, textures: &Textures, x: f32, [top, bottom]: [f32; 2]) {
+    let middle = (top + bottom) / 2.0;
+    let [edge_w, edge_h] = textures::EDGE_SIZE.map(|v| v * (bottom - top) / textures::BAR_ROWS);
+    draw.add_image(
+        textures.edge,
+        [x - edge_w / 2.0, middle - edge_h / 2.0],
+        [x + edge_w / 2.0, middle + edge_h / 2.0],
+    )
+    .col(fade([1.0, 1.0, 1.0, 1.0]))
+    .build();
+}
+
 /// Fallback when the textures could not be loaded: flat colors.
 fn flat_bar(draw: &DrawListMut<'_>, bar: &Bar<'_>) {
     let (from, to) = (bar.from, bar.to);
     let width = to[0] - from[0];
     let fraction = bar.fraction.clamp(0.0, 1.0);
+    if bar.from_right {
+        let (core, edge) = (self::fade(bar.core), self::fade(bar.edge));
+        let start = [bar.to[0] - width * fraction, from[1]];
+        draw.add_rect_filled_multicolor(start, bar.to, core, core, edge, edge);
+        return;
+    }
     if let Some(trail) = bar.trail {
         let trail = trail.clamp(fraction, 1.0);
         draw.add_rect(

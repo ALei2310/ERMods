@@ -9,6 +9,7 @@ const BAR: &[u8] = include_bytes!("../assets/Bar.png");
 const BACKGROUND: &[u8] = include_bytes!("../assets/BarBG.png");
 const EDGE: &[u8] = include_bytes!("../assets/BarEdge.png");
 const GLOW: &[u8] = include_bytes!("../assets/BarEdge2.png");
+const BOSS_GLOW: &[u8] = include_bytes!("../assets/BarDeco_Boss.png");
 const WAKU: &[u8] = include_bytes!("../assets/BarWaku.png");
 const WAKU_LEFT: &[u8] = include_bytes!("../assets/BarWakuL.png");
 const DECO: &[u8] = include_bytes!("../assets/BarDeco.png");
@@ -18,12 +19,19 @@ const CRIT: &[u8] = include_bytes!("../assets/Crit.png");
 /// Rows of `Bar.png` / `BarBG.png` that are visible (of 26, the rest is
 /// transparent padding), used to size the other textures against the bar.
 pub const BAR_ROWS: f32 = 24.0;
+/// The columns of `Bar.png` / `BarBG.png` (as a fraction of the width) that are not transparent;
+/// stretched over a bar they leave no dark gap at its ends.
+pub const BAR_U: [f32; 2] = [0.0, 818.0 / 820.0];
 /// `BarEdge.png`: the thin divider at the end of the health.
 pub const EDGE_SIZE: [f32; 2] = [6.0, 36.0];
 /// `BarEdge2.png`: the glow at the end of the health; its bright edge sits
 /// `GLOW_TAIL` pixels before the right side.
 pub const GLOW_SIZE: [f32; 2] = [98.0, 40.0];
 pub const GLOW_TAIL: f32 = 6.0;
+/// `BarDeco_Boss.png` (98x40, `MENU_FL_BarDeco_Boss`): the soft glow ending in a white edge that the game
+/// puts at the end of its boss health bar; the middle of the edge is at column 89.5.
+pub const BOSS_GLOW_SIZE: [f32; 2] = [98.0, 40.0];
+pub const BOSS_GLOW_EDGE: f32 = 89.5;
 /// `BarWaku.png` (840x48): the box the game draws around its buildup gauge (`MENU_FL_ConditionWaku`).
 /// A line runs along rows 6 to 12 (centered on 9.2) and another along rows 35 to 41 (centered on
 /// 37.7); the cap at the right end is columns 820 to 840, its art ending at column 832.
@@ -51,6 +59,7 @@ pub struct Textures {
     pub background: TextureId,
     pub edge: TextureId,
     pub glow: TextureId,
+    pub boss_glow: TextureId,
     pub waku: TextureId,
     pub waku_left: TextureId,
     pub deco: TextureId,
@@ -69,6 +78,7 @@ pub fn load(ctx: &mut dyn RenderContext) -> Result<Textures, String> {
         background: upload("BarBG", BACKGROUND)?,
         edge: upload("BarEdge", EDGE)?,
         glow: upload("BarEdge2", GLOW)?,
+        boss_glow: upload("BarDeco_Boss", BOSS_GLOW)?,
         waku: upload("BarWaku", WAKU)?,
         waku_left: upload("BarWakuL", WAKU_LEFT)?,
         deco: upload("BarDeco", DECO)?,

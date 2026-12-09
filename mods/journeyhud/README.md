@@ -2,7 +2,7 @@
 
 # JourneyHUD
 
-**A minimap with the world map, and the health, posture and status buildup of your target.**
+**A minimap with the world map, and the health, FP, stamina, posture and status buildup of your target.**
 
 [Tiếng Việt](README.vi.md)
 
@@ -17,7 +17,7 @@
 ## About
 
 JourneyHUD draws a compact HUD at the top right: a round minimap on the game's own world map, and under it
-the health, posture, status buildup and active effects of the enemy you are locked on to, with what it is weak
+the health, FP, stamina, posture, status buildup and active effects of the enemy you are locked on to, with what it is weak
 to (`[LockOn]` lets you lock on to your spirits and to NPCs). It also shows the time left under your own status icons. It works offline and with Seamless Co-op,
 and needs the DX12 renderer.
 

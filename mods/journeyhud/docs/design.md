@@ -8,7 +8,7 @@ Status: **Confirmed** in game for the target panel (health and posture); the min
 
 A DX12 overlay (Dear ImGui through hudhook) at the right of the screen:
 
-1. **Target panel**: health and posture of the locked enemy. No stamina, no FP, no damage table.
+1. **Target panel**: health, FP, stamina and posture of the locked enemy; the stamina bar is off by default and the FP bar shows only for enemies that have FP. No damage table.
 2. **HUD frame**: a layout anchor so the panel sits right under the minimap, or in the corner without one.
 3. **Minimap**: the player, partners, spirits and the locked target, turning with the camera.
 4. **Map layer**: optional, drawn under the minimap dots.
