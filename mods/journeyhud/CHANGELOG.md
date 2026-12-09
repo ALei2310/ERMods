@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-09
+
 - Added enemy FP and stamina bars.
 - Added physical damage types to the weaknesses, off by default.
 
