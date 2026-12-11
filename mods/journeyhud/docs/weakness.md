@@ -19,7 +19,7 @@ Everything is in the `NpcParam` row of the enemy (`ChrIns.npc_param_id`), read t
 | Field | Meaning |
 |---|---|
 | `neutral/slash/blow/thrust/magic/fire/thunder/dark_damage_cut_rate` (`f32`) | Damage rate: above 1 the enemy takes more, below 1 less. `dark` is holy damage. All eight are shown, in two groups ranked apart: physical (neutral = standard, slash, blow = strike, thrust = pierce) and affinity (magic, fire, thunder, dark). |
-| `resist_poison`, `resist_desease` (scarlet rot), `resist_blood`, `resist_curse` (death blight), `resist_freeze`, `resist_sleep`, `resist_madness` (`u16`) | Buildup needed to trigger the status: the lower, the faster. **999 is immunity.** 0 is a row without that status and is left out. |
+| `resist_poison`, `resist_desease` (scarlet rot), `resist_blood`, `resist_curse` (death blight), `resist_freeze`, `resist_sleep`, `resist_madness` (`u16`) | Buildup needed to trigger the status: the lower, the faster. **999 is immunity** (`Target.ImmuneAt`, 999 by default, so a mod that gives enemies more than 999 can raise it). 0 is a row without that status and is left out. |
 
 The values are read from the params the game has loaded, so a pack that edits `NpcParam` is followed.
 

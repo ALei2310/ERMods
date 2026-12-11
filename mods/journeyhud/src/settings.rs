@@ -106,6 +106,7 @@ static EFFECTS_PLAYER: AtomicBool = AtomicBool::new(true);
 static PLAYER_BUILDUP: AtomicBool = AtomicBool::new(true);
 static BUILDUP_WARNING: AtomicBool = AtomicBool::new(true);
 static BUILDUP_WARN_AT: AtomicI32 = AtomicI32::new(70);
+static IMMUNE_AT: AtomicI32 = AtomicI32::new(999);
 static TIMER_STYLE: AtomicU8 = AtomicU8::new(TimerStyle::All as u8);
 /// `f32` bits.
 static PLAYER_SCALE: AtomicU32 = AtomicU32::new(0x3F33_3333);
@@ -216,6 +217,7 @@ pub fn load(config: &Config) {
     set_weak_physical(target.weak_physical as u8);
     set_weak_affinity(target.weak_affinity as u8);
     set_weak_effects(target.weak_effects as u8);
+    set_immune_at(f64::from(target.immune_at));
     set_effects_player(config.player.effect_timer as u8);
     TIMER_STYLE
         .store(TimerStyle::parse(&config.player.effect_timer_style) as u8, Ordering::Relaxed);
@@ -309,6 +311,10 @@ pub fn player_buildup() -> bool {
 
 pub fn buildup_warning() -> bool {
     BUILDUP_WARNING.load(Ordering::Relaxed)
+}
+
+pub fn immune_at() -> i32 {
+    IMMUNE_AT.load(Ordering::Relaxed)
 }
 
 pub fn buildup_warn_at() -> f32 {
@@ -787,6 +793,10 @@ pub fn set_player_buildup(value: u8) {
 
 pub fn set_buildup_warning(value: u8) {
     BUILDUP_WARNING.store(value != 0, Ordering::Relaxed);
+}
+
+pub fn set_immune_at(value: f64) {
+    IMMUNE_AT.store((value as i32).clamp(1, i32::from(u16::MAX)), Ordering::Relaxed);
 }
 
 pub fn set_buildup_warn_at(value: f64) {

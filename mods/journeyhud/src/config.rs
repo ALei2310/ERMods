@@ -179,6 +179,7 @@ pub struct Target {
     pub weak_physical: bool,
     pub weak_affinity: bool,
     pub weak_effects: bool,
+    pub immune_at: i32,
     pub boss_bar: bool,
     pub offset_x: i32,
     pub offset_y: i32,

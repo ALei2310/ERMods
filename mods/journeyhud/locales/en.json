@@ -184,6 +184,10 @@
     "label": "Buildup warning",
     "help": "Flash the frame of each of your buildup gauges that is nearly full."
   },
+  "immune_at": {
+    "label": "Immune from",
+    "help": "A status resistance from this value up counts as immune. Raise it if your mod gives enemies more than 999."
+  },
   "buildup_warn_at": {
     "label": "Warn from (%)",
     "help": "How full a buildup gauge must be, in percent, before its frame flashes."

@@ -47,8 +47,6 @@ pub const BUILDUP: [&str; 7] =
 const RESIST_AT: usize = 0x20;
 const RESIST_LEFT: usize = 0x10;
 const RESIST_MAX: usize = 0x2C;
-/// A maximum this high means the enemy cannot be afflicted at all.
-const IMMUNE: i32 = 999;
 
 /// The buildup of one status on the enemy.
 #[derive(Clone, Copy)]
@@ -466,10 +464,10 @@ fn read_buildup(chr: &ChrIns) -> Vec<Buildup> {
     buildup_of(left, max)
 }
 
-/// The statuses with a usable maximum, that are not immune and have started to build up.
+/// The statuses with a usable maximum, that are not immune (below `Target.ImmuneAt`) and have started to build up.
 fn buildup_of(left: [i32; 7], max: [i32; 7]) -> Vec<Buildup> {
     (0..7)
-        .filter(|&kind| max[kind] > 0 && max[kind] < IMMUNE)
+        .filter(|&kind| max[kind] > 0 && max[kind] < settings::immune_at())
         .map(|kind| Buildup {
             kind,
             built: (max[kind] - left[kind]).clamp(0, max[kind]),

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Added lock-on options for co-op partners and any team number.
+- Added a setting for the status resistance that counts as immune.
 
 ## [1.9.0] - 2026-12-09
 

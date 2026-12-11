@@ -25,9 +25,6 @@ const AFFINITY: [Damage; 4] = [Damage::Magic, Damage::Fire, Damage::Lightning, D
 /// How far a rate has to be from 1 to count as a weakness or a resistance.
 const NEUTRAL_BAND: f32 = 0.001;
 
-/// A status resistance this high is immunity; 0 is a row that has no status at all.
-const IMMUNE: u16 = 999;
-
 #[derive(Clone, Debug)]
 pub struct Weakness {
     /// `(type, level)`: above 0 it is a weakness, below 0 a resistance, and the further from 0 the
@@ -148,15 +145,18 @@ fn pick_damage(types: &[Damage], rates: &[f32]) -> Vec<(Damage, i8)> {
     weak_levels.chain(resist_levels).collect()
 }
 
-/// `resists` in the order of `target::BUILDUP`.
+/// `resists` in the order of `target::BUILDUP`; one from `Target.ImmuneAt` up is immunity, 0 is a row
+/// that has no status at all.
 fn rank_statuses(resists: [u16; 7]) -> Vec<(usize, bool)> {
+    let immune_at = settings::immune_at();
     let mut open: Vec<(usize, u16)> = resists
         .into_iter()
         .enumerate()
-        .filter(|&(_, resist)| resist != 0 && resist < IMMUNE)
+        .filter(|&(_, resist)| resist != 0 && i32::from(resist) < immune_at)
         .collect();
     open.sort_by_key(|&(kind, resist)| (resist, kind));
-    let immune = resists.into_iter().enumerate().filter(|&(_, resist)| resist >= IMMUNE);
+    let immune =
+        resists.into_iter().enumerate().filter(|&(_, resist)| i32::from(resist) >= immune_at);
     open.into_iter()
         .map(|(kind, _)| (kind, false))
         .chain(immune.map(|(kind, _)| (kind, true)))

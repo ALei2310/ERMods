@@ -21,7 +21,7 @@ game keep the values?
   the maximum is above 0 and the built-up part is above 0, so an enemy with nothing built up has no bar.
 - An enemy immune to a kind is read from `NpcParam` (`resist_poison`, `resist_desease` = scarlet rot,
   `resist_blood`, `resist_curse` = death blight, `resist_freeze`, `resist_sleep`, `resist_madness`); a
-  value of 999 or more is immune and is not drawn.
+  value of `Target.ImmuneAt` (999 by default) or more is immune and is not drawn.
 - The crate `eldenring` has no type for this module, so the offsets are read raw, like the poise in
   `target.rs`, with a bounds check and `const` asserts on the layout.
 

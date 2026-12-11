@@ -228,6 +228,8 @@ static BUILDUP_WARNING: Setting = Setting {
 static BUILDUP_WARN_AT: NumberSetting =
     NumberSetting::whole("HUD.Buildup.WarnAt", 0.0, 100.0, Some(settings::set_buildup_warn_at))
         .slider(0.0, 100.0, 1.0);
+static IMMUNE_AT: NumberSetting =
+    NumberSetting::whole("Target.ImmuneAt", 1.0, 65535.0, Some(settings::set_immune_at));
 static RUNE_COUNTER_SCALE: NumberSetting =
     NumberSetting::new("HUD.RuneCounter.Scale", 0.1, 10.0, Some(settings::set_rune_counter_scale))
         .stepped(0.1);
@@ -436,6 +438,9 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
     })?;
     b.toggle(target, &t("weak_effects.label"), &t("weak_effects.help"), &WEAK_EFFECTS, || {
         config::get().target.weak_effects as u8
+    })?;
+    b.number(target, &t("immune_at.label"), &t("immune_at.help"), &IMMUNE_AT, || {
+        f64::from(config::get().target.immune_at)
     })?;
     b.toggle(target, &t("lock_spirits.label"), &t("lock_spirits.help"), &LOCK_SPIRITS, || {
         config::get().lock_on.spirits as u8
@@ -864,6 +869,7 @@ mod tests {
             &SCALE,
             &PLAYER_SCALE,
             &BUILDUP_WARN_AT,
+            &IMMUNE_AT,
             &RUNE_COUNTER_SCALE,
             &OFFSET_X,
             &OFFSET_Y,

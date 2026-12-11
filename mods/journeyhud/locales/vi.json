@@ -184,6 +184,10 @@
     "label": "Cảnh báo tích tụ",
     "help": "Nháy khung của từng thanh tích tụ gần đầy."
   },
+  "immune_at": {
+    "label": "Miễn nhiễm từ",
+    "help": "Độ kháng trạng thái từ giá trị này trở lên được coi là miễn nhiễm. Tăng lên nếu mod của bạn cho kẻ địch hơn 999."
+  },
   "buildup_warn_at": {
     "label": "Cảnh báo từ (%)",
     "help": "Thanh tích tụ phải đầy bao nhiêu phần trăm thì khung của nó bắt đầu nháy."

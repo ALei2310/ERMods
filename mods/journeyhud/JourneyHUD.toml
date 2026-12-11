@@ -42,6 +42,7 @@ Effects = true          # The enemy's effects with the time left, as icons under
 WeakPhysical = false    # Standard, slash, strike and pierce damage the enemy is weak or resistant to.
 WeakAffinity = true     # Magic, fire, lightning and holy damage the enemy is weak or resistant to.
 WeakEffects = true      # Statuses that build up fastest on the enemy; immune ones are gray.
+ImmuneAt = 999          # A status resistance from this value up counts as immune (1 - 65535).
 Numbers = true          # Show health, posture and buildup numbers.
 BossBar = true          # Move the boss health bars down, with posture and effects under them (restart needed).
 
