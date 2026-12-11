@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added lock-on options for co-op partners and any team number.
+
 ## [1.9.0] - 2026-12-09
 
 - Added enemy FP and stamina bars.

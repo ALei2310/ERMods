@@ -58,13 +58,15 @@ Spirit Calling Bell:
 - The log named the non-hostile teams that were candidates: 0, 1, 26 and 47. Only 47 was let through.
 - Locked on to a Lone Wolf Ashes spirit, the target panel shows its health and posture bars, its effects and its weaknesses.
 
-Not checked: that the bars follow the spirit's health when an enemy hits it, dropping the lock and switching targets with a spirit in range, a co-op partner's team, whether the player's
+Not checked: that the bars follow the spirit's health when an enemy hits it, dropping the lock and switching targets with a spirit in range, a co-op partner's team (`Coop` and `ExtraTeams` are not tried in game), whether the player's
 aimed actions turn toward the spirit.
 
 ## Config
 
-`[LockOn]` names the teams that pass: `Spirits` (47), `FriendlyNPCs` (26) and `HostileNPCs` (27), all off by
-default. The hook is installed at start and passes the game's answer through while none is on, so a change applies
+`[LockOn]` names the teams that pass: `Spirits` (47), `FriendlyNPCs` (26), `HostileNPCs` (27) and `Coop` (2, 19, 20
+and 28: summoned NPCs and the co-op teams), all off by default, and `ExtraTeams` for any other number (below 64).
+The team of a Seamless Co-op partner is not measured: `Coop` names the teams a partner can have by the game's own
+list, and `ExtraTeams` with the log's candidate teams settles it. The hook is installed at start and passes the game's answer through while none is on, so a change applies
 at once (reload key or menu). With `Logging.StateChanges` the log names each team of a candidate the relation test rejected, once.
 
 ## Open risks

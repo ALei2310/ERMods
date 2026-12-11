@@ -78,6 +78,8 @@ pub struct LockOn {
     pub friendly_npcs: bool,
     #[serde(rename = "HostileNPCs")]
     pub hostile_npcs: bool,
+    pub coop: bool,
+    pub extra_teams: Vec<u8>,
 }
 
 #[derive(Deserialize, Serialize, Default, Debug, Clone, PartialEq)]

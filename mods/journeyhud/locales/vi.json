@@ -155,6 +155,10 @@
     "label": "Khoá vào NPC nhiệm vụ",
     "help": "Cho phép khoá mục tiêu vào các nhân vật nhiệm vụ thuộc phe NPC thù địch của game."
   },
+  "lock_coop": {
+    "label": "Khoá vào co-op",
+    "help": "Cho phép khoá mục tiêu vào đồng đội co-op và NPC được triệu hồi."
+  },
   "effects_player": {
     "label": "Hiệu ứng của bạn",
     "help": "Hiện thời gian còn lại của các hiệu ứng của bạn dưới hàng icon trạng thái của game."

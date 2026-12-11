@@ -18,7 +18,7 @@
 
 JourneyHUD draws a compact HUD at the top right: a round minimap on the game's own world map, and under it
 the health, FP, stamina, posture, status buildup and active effects of the enemy you are locked on to, with what it is weak
-to (`[LockOn]` lets you lock on to your spirits and to NPCs). It also shows the time left under your own status icons. It works offline and with Seamless Co-op,
+to (`[LockOn]` lets you lock on to your spirits, NPCs and co-op partners). It also shows the time left under your own status icons. It works offline and with Seamless Co-op,
 and needs the DX12 renderer.
 
 Your hits also float above the enemy as damage numbers: one with the colors of its damage types stacked, or one per type

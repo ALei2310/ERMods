@@ -18,7 +18,7 @@
 
 JourneyHUD vẽ một HUD gọn ở góc trên bên phải: một minimap tròn trên chính bản đồ thế giới của game, và
 bên dưới là máu, FP, stamina, posture, tích tụ trạng thái và hiệu ứng đang chạy của kẻ địch bạn đang khoá, kèm điểm yếu
-của nó (mục `[LockOn]` cho phép khoá cả vào spirit của bạn và NPC). Mod cũng hiện thời gian còn lại dưới các icon trạng thái của bạn. Chạy được ở chế độ offline và Seamless Co-op, cần game
+của nó (mục `[LockOn]` cho phép khoá cả vào spirit của bạn, NPC và đồng đội co-op). Mod cũng hiện thời gian còn lại dưới các icon trạng thái của bạn. Chạy được ở chế độ offline và Seamless Co-op, cần game
 chạy DX12.
 
 Đòn đánh của bạn cũng nổi trên đầu địch dưới dạng số sát thương: một số xếp chồng màu các loại sát thương, hoặc mỗi loại

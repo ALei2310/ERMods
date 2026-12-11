@@ -151,6 +151,8 @@ Burn = "#383333"        # Black Flame, Soul Burn, Destined Death and other burns
 Spirits = false         # Your summoned spirits.
 FriendlyNPCs = false    # Merchants and other friendly characters.
 HostileNPCs = false     # Quest characters of the game's hostile NPC team.
+Coop = false            # Co-op partners and summoned NPCs.
+ExtraTeams = []         # Other team numbers.
 
 
 [Logging]

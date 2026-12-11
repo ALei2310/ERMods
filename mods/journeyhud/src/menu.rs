@@ -56,6 +56,11 @@ static LOCK_HOSTILE_NPCS: Setting = Setting {
     format: menu::format_bool,
     apply: Some(lock_on_allies::set_hostile_npcs),
 };
+static LOCK_COOP: Setting = Setting {
+    key: "LockOn.Coop",
+    format: menu::format_bool,
+    apply: Some(lock_on_allies::set_coop),
+};
 static ENEMY_HP_BAR: Setting = Setting {
     key: "HUD.EnemyHPBar",
     format: menu::format_bool,
@@ -449,6 +454,9 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
         &LOCK_HOSTILE_NPCS,
         || config::get().lock_on.hostile_npcs as u8,
     )?;
+    b.toggle(target, &t("lock_coop.label"), &t("lock_coop.help"), &LOCK_COOP, || {
+        config::get().lock_on.coop as u8
+    })?;
     b.toggle(
         target,
         &t("effects_player.label"),
@@ -827,6 +835,7 @@ mod tests {
             &LOCK_SPIRITS,
             &LOCK_FRIENDLY_NPCS,
             &LOCK_HOSTILE_NPCS,
+            &LOCK_COOP,
             &DAMAGE_NUMBERS,
             &DAMAGE_EFFECTS,
             &DAMAGE_COMBO,

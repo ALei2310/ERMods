@@ -155,6 +155,10 @@
     "label": "Lock on to quest NPCs",
     "help": "Lets the lock-on pick the quest characters of the game's hostile NPC team."
   },
+  "lock_coop": {
+    "label": "Lock on to co-op",
+    "help": "Lets the lock-on pick co-op partners and summoned NPCs."
+  },
   "effects_player": {
     "label": "Your effects",
     "help": "Show the time left of your own effects under the game's status icons."

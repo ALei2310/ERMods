@@ -23,11 +23,14 @@ const CALL_AT: usize = 36;
 const FRIENDLY_NPC: u8 = 26;
 const HOSTILE_NPC: u8 = 27;
 const SPIRIT_SUMMON: u8 = 47;
+/// White Ghost (summoned NPCs), Host, Co-op and Co-op NPC.
+const COOP: [u8; 4] = [2, 19, 20, 28];
 
 type RelationTest = unsafe extern "C" fn(player: usize, chr: usize) -> u64;
 
 static ORIGINAL: AtomicUsize = AtomicUsize::new(0);
-static ALLOWED: AtomicU64 = AtomicU64::new(0);
+static NAMED: AtomicU64 = AtomicU64::new(0);
+static EXTRA: AtomicU64 = AtomicU64::new(0);
 static REJECTED: AtomicU64 = AtomicU64::new(0);
 
 /// Runs inside the game's lock-on camera: no allocation, no lock, no panic.
@@ -47,33 +50,46 @@ unsafe extern "C" fn relation_hook(player: usize, chr: usize) -> u64 {
         return result;
     }
     REJECTED.fetch_or(1 << team, Ordering::Relaxed);
-    if ALLOWED.load(Ordering::Relaxed) >> team & 1 != 0 { 1 } else { result }
+    let allowed = NAMED.load(Ordering::Relaxed) | EXTRA.load(Ordering::Relaxed);
+    if allowed >> team & 1 != 0 { 1 } else { result }
 }
 
 pub fn set_teams(settings: &LockOn) {
     set_spirits(settings.spirits as u8);
     set_friendly_npcs(settings.friendly_npcs as u8);
     set_hostile_npcs(settings.hostile_npcs as u8);
+    set_coop(settings.coop as u8);
+    let extra = settings
+        .extra_teams
+        .iter()
+        .filter(|&&team| team < 64)
+        .fold(0, |mask, &team| mask | 1 << team);
+    EXTRA.store(extra, Ordering::Relaxed);
 }
 
-fn set_team(team: u8, on: bool) {
+fn set_teams_named(teams: &[u8], on: bool) {
+    let mask = teams.iter().fold(0, |mask, &team| mask | 1 << team);
     if on {
-        ALLOWED.fetch_or(1 << team, Ordering::Relaxed);
+        NAMED.fetch_or(mask, Ordering::Relaxed);
     } else {
-        ALLOWED.fetch_and(!(1 << team), Ordering::Relaxed);
+        NAMED.fetch_and(!mask, Ordering::Relaxed);
     }
 }
 
 pub fn set_spirits(value: u8) {
-    set_team(SPIRIT_SUMMON, value != 0);
+    set_teams_named(&[SPIRIT_SUMMON], value != 0);
 }
 
 pub fn set_friendly_npcs(value: u8) {
-    set_team(FRIENDLY_NPC, value != 0);
+    set_teams_named(&[FRIENDLY_NPC], value != 0);
 }
 
 pub fn set_hostile_npcs(value: u8) {
-    set_team(HOSTILE_NPC, value != 0);
+    set_teams_named(&[HOSTILE_NPC], value != 0);
+}
+
+pub fn set_coop(value: u8) {
+    set_teams_named(&COOP, value != 0);
 }
 
 pub fn install() {
