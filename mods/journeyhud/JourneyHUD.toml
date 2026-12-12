@@ -1,6 +1,6 @@
 [General]
 # file format version, managed by the mod - don't change
-ConfigVersion = 5
+ConfigVersion = 6
 
 # Key that reloads this file in-game, no restart needed.
 # https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
@@ -39,12 +39,17 @@ Stamina = false         # Stamina bar.
 Posture = true          # Posture bar.
 Buildup = true          # Status buildup bars (poison, rot, bleed...).
 Effects = true          # The enemy's effects with the time left, as icons under its bars.
-WeakPhysical = false    # Standard, slash, strike and pierce damage the enemy is weak or resistant to.
-WeakAffinity = true     # Magic, fire, lightning and holy damage the enemy is weak or resistant to.
-WeakEffects = true      # Statuses that build up fastest on the enemy; immune ones are gray.
 ImmuneAt = 999          # A status resistance from this value up counts as immune (1 - 65535).
 Numbers = true          # Show health, posture and buildup numbers.
 BossBar = true          # Move the boss health bars down, with posture and effects under them (restart needed).
+
+
+[Target.Weakness]
+# What the enemy is weak or resistant to, as icons under its bars.
+Physical = false        # Standard, slash, strike and pierce damage.
+Affinity = true         # Magic, fire, lightning and holy damage.
+Neutral = false         # Also the damage types it takes normally from.
+Statuses = true         # Poison, rot, bleed and the other statuses, easiest first; immune ones are gray.
 
 
 [Player]

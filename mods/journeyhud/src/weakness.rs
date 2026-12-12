@@ -29,7 +29,7 @@ const NEUTRAL_BAND: f32 = 0.001;
 pub struct Weakness {
     /// `(type, level)`: above 0 it is a weakness, below 0 a resistance, and the further from 0 the
     /// further the rate is from 1 among the types of its group. Weaknesses first, strongest first,
-    /// then the resistances, the mildest first; neutral types are left out.
+    /// then the resistances, the mildest first, then the neutral types (level 0).
     pub physical: Vec<(Damage, i8)>,
     /// The same for magic, fire, lightning and holy.
     pub affinity: Vec<(Damage, i8)>,
@@ -46,7 +46,7 @@ impl std::fmt::Display for Weakness {
             for (side, weak) in [("weak", true), ("resist", false)] {
                 let names: Vec<String> = list
                     .iter()
-                    .filter(|&&(_, level)| (level > 0) == weak)
+                    .filter(|&&(_, level)| level != 0 && (level > 0) == weak)
                     .map(|&(damage, level)| match level.unsigned_abs() {
                         1 => format!("{damage:?}"),
                         n => format!("{damage:?} x{n}"),
@@ -78,7 +78,7 @@ impl std::fmt::Display for Weakness {
 /// The weakness of `NpcParam` row `npc_param_id`; `None` when every row of icons is off or the row
 /// cannot be read.
 pub fn read(npc_param_id: i32) -> Option<Weakness> {
-    if !settings::weak_physical() && !settings::weak_affinity() && !settings::weak_effects() {
+    if !settings::weak_physical() && !settings::weak_affinity() && !settings::weak_statuses() {
         return None;
     }
     // SAFETY: the accessor returns `Err` while the singleton does not exist.
@@ -116,7 +116,8 @@ pub fn read(npc_param_id: i32) -> Option<Weakness> {
 }
 
 /// The weaknesses and resistances among `rates` (one for each of `types`), each with its level: the
-/// distinct distances from 1 on a side are ranked, the nearest being level 1.
+/// distinct distances from 1 on a side are ranked, the nearest being level 1; the types at 1 follow
+/// with level 0.
 fn pick_damage(types: &[Damage], rates: &[f32]) -> Vec<(Damage, i8)> {
     // How far each type is from 1 on the weak side (`sign` 1) or the resisted side (`sign` -1).
     let away = |sign: f32| -> Vec<(Damage, f32)> {
@@ -142,7 +143,12 @@ fn pick_damage(types: &[Damage], rates: &[f32]) -> Vec<(Damage, i8)> {
     resist.sort_by(|a, b| a.1.total_cmp(&b.1));
     let weak_levels = weak.iter().map(|&(damage, away)| (damage, level(&weak, away)));
     let resist_levels = resist.iter().map(|&(damage, away)| (damage, -level(&resist, away)));
-    weak_levels.chain(resist_levels).collect()
+    let neutral = types
+        .iter()
+        .zip(rates)
+        .filter(|&(_, rate)| (rate - 1.0).abs() <= NEUTRAL_BAND)
+        .map(|(&damage, _)| (damage, 0));
+    weak_levels.chain(resist_levels).chain(neutral).collect()
 }
 
 /// `resists` in the order of `target::BUILDUP`; one from `Target.ImmuneAt` up is immunity, 0 is a row
@@ -168,9 +174,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_enemy_weak_to_one_type_marks_it_and_leaves_neutral_ones_out() {
+    fn an_enemy_weak_to_one_type_marks_it_and_puts_the_neutral_ones_last() {
         // A soldier: lightning 1.2, the rest 1.0.
-        assert_eq!(pick_damage(&AFFINITY, &[1.0, 1.0, 1.2, 1.0]), vec![(Damage::Lightning, 1)]);
+        assert_eq!(
+            pick_damage(&AFFINITY, &[1.0, 1.0, 1.2, 1.0]),
+            vec![(Damage::Lightning, 1), (Damage::Magic, 0), (Damage::Fire, 0), (Damage::Holy, 0)]
+        );
     }
 
     #[test]
@@ -200,7 +209,12 @@ mod tests {
         // Slash 1.4, strike 1.1, pierce 0.65, standard 1.0.
         assert_eq!(
             pick_damage(&PHYSICAL, &[1.0, 1.4, 1.1, 0.65]),
-            vec![(Damage::Slash, 2), (Damage::Strike, 1), (Damage::Pierce, -1)]
+            vec![
+                (Damage::Slash, 2),
+                (Damage::Strike, 1),
+                (Damage::Pierce, -1),
+                (Damage::Standard, 0)
+            ]
         );
     }
 
@@ -208,7 +222,7 @@ mod tests {
     fn the_log_line_names_what_is_weak_and_resisted_and_leaves_empty_parts_out() {
         let weakness = Weakness {
             physical: vec![(Damage::Slash, 2), (Damage::Standard, 1), (Damage::Pierce, -1)],
-            affinity: vec![(Damage::Magic, -2)],
+            affinity: vec![(Damage::Magic, -2), (Damage::Fire, 0)],
             statuses: vec![(0, false), (2, false), (5, true)],
         };
         assert_eq!(
@@ -220,8 +234,8 @@ mod tests {
     }
 
     #[test]
-    fn equal_types_show_nothing() {
-        assert!(pick_damage(&AFFINITY, &[1.0; 4]).is_empty());
+    fn equal_types_are_all_neutral() {
+        assert!(pick_damage(&AFFINITY, &[1.0; 4]).iter().all(|&(_, level)| level == 0));
     }
 
     #[test]

@@ -82,19 +82,24 @@ static EFFECTS_TARGET: Setting = Setting {
     apply: Some(settings::set_effects_target),
 };
 static WEAK_PHYSICAL: Setting = Setting {
-    key: "Target.WeakPhysical",
+    key: "Target.Weakness.Physical",
     format: menu::format_bool,
     apply: Some(settings::set_weak_physical),
 };
 static WEAK_AFFINITY: Setting = Setting {
-    key: "Target.WeakAffinity",
+    key: "Target.Weakness.Affinity",
     format: menu::format_bool,
     apply: Some(settings::set_weak_affinity),
 };
-static WEAK_EFFECTS: Setting = Setting {
-    key: "Target.WeakEffects",
+static WEAK_NEUTRAL: Setting = Setting {
+    key: "Target.Weakness.Neutral",
     format: menu::format_bool,
-    apply: Some(settings::set_weak_effects),
+    apply: Some(settings::set_weak_neutral),
+};
+static WEAK_STATUSES: Setting = Setting {
+    key: "Target.Weakness.Statuses",
+    format: menu::format_bool,
+    apply: Some(settings::set_weak_statuses),
 };
 static DAMAGE_NUMBERS: Setting = Setting {
     key: "DamageNumbers.Enabled",
@@ -431,13 +436,16 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
         config::get().target.effects as u8
     })?;
     b.toggle(target, &t("weak_physical.label"), &t("weak_physical.help"), &WEAK_PHYSICAL, || {
-        config::get().target.weak_physical as u8
+        config::get().target.weakness.physical as u8
     })?;
     b.toggle(target, &t("weak_affinity.label"), &t("weak_affinity.help"), &WEAK_AFFINITY, || {
-        config::get().target.weak_affinity as u8
+        config::get().target.weakness.affinity as u8
     })?;
-    b.toggle(target, &t("weak_effects.label"), &t("weak_effects.help"), &WEAK_EFFECTS, || {
-        config::get().target.weak_effects as u8
+    b.toggle(target, &t("weak_neutral.label"), &t("weak_neutral.help"), &WEAK_NEUTRAL, || {
+        config::get().target.weakness.neutral as u8
+    })?;
+    b.toggle(target, &t("weak_statuses.label"), &t("weak_statuses.help"), &WEAK_STATUSES, || {
+        config::get().target.weakness.statuses as u8
     })?;
     b.number(target, &t("immune_at.label"), &t("immune_at.help"), &IMMUNE_AT, || {
         f64::from(config::get().target.immune_at)
@@ -836,7 +844,8 @@ mod tests {
             &EFFECTS_TARGET,
             &WEAK_PHYSICAL,
             &WEAK_AFFINITY,
-            &WEAK_EFFECTS,
+            &WEAK_NEUTRAL,
+            &WEAK_STATUSES,
             &LOCK_SPIRITS,
             &LOCK_FRIENDLY_NPCS,
             &LOCK_HOSTILE_NPCS,

@@ -16,7 +16,18 @@ pub const TEMPLATE: &str = include_str!("../JourneyHUD.toml");
 
 /// Format migration steps for `General.ConfigVersion`. Append only - a released step must
 /// never change.
-const STEPS: &[Step] = &[v1_to_v2, v2_to_v3, v3_to_v4, v4_to_v5];
+const STEPS: &[Step] = &[v1_to_v2, v2_to_v3, v3_to_v4, v4_to_v5, v5_to_v6];
+
+/// 5 -> 6: the weakness icons have their own section, `Target.Weakness`.
+fn v5_to_v6(doc: &mut DocumentMut, template: &DocumentMut) {
+    for (old, new) in [
+        ("Target.WeakPhysical", "Target.Weakness.Physical"),
+        ("Target.WeakAffinity", "Target.Weakness.Affinity"),
+        ("Target.WeakEffects", "Target.Weakness.Statuses"),
+    ] {
+        rename_key(doc, template, old, new);
+    }
+}
 
 /// 4 -> 5: `Target.WeakDamage` (the magic, fire, lightning and holy icons) is `Target.WeakAffinity`,
 /// `Target.Health` is `Target.HP`.
@@ -176,13 +187,20 @@ pub struct Target {
     pub posture: bool,
     pub buildup: bool,
     pub effects: bool,
-    pub weak_physical: bool,
-    pub weak_affinity: bool,
-    pub weak_effects: bool,
     pub immune_at: i32,
     pub boss_bar: bool,
     pub offset_x: i32,
     pub offset_y: i32,
+    pub weakness: Weakness,
+}
+
+#[derive(Deserialize, Serialize, Default, Debug, Clone, PartialEq)]
+#[serde(default, deny_unknown_fields, rename_all = "PascalCase")]
+pub struct Weakness {
+    pub physical: bool,
+    pub affinity: bool,
+    pub neutral: bool,
+    pub statuses: bool,
 }
 
 #[derive(Deserialize, Serialize, Default, Debug, Clone, PartialEq)]
@@ -395,7 +413,7 @@ TargetOffsetY = -7
         let config = loaded.get();
         let text = std::fs::read_to_string(&path).unwrap();
         let _ = std::fs::remove_file(&path);
-        assert_eq!(report.migrated, Some((1, 5)));
+        assert_eq!(report.migrated, Some((1, 6)));
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
         assert_eq!((config.minimap.offset_x, config.minimap.offset_y), (300, 90));
         assert_eq!((config.target.offset_x, config.target.offset_y), (5, -7));
@@ -420,7 +438,7 @@ Scale = 1.5
             TomlConfig::<Config>::load_or_create(&path.to_string_lossy(), TEMPLATE, MIGRATION);
         let config = loaded.get();
         let _ = std::fs::remove_file(&path);
-        assert_eq!(report.migrated, Some((2, 5)));
+        assert_eq!(report.migrated, Some((2, 6)));
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
         assert!(!config.player.effect_timer);
         assert!(!config.hud.buildup.enabled);
@@ -443,7 +461,7 @@ FontSize = 30
             TomlConfig::<Config>::load_or_create(&path.to_string_lossy(), TEMPLATE, MIGRATION);
         let config = loaded.get();
         let _ = std::fs::remove_file(&path);
-        assert_eq!(report.migrated, Some((3, 5)));
+        assert_eq!(report.migrated, Some((3, 6)));
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
         assert_eq!(config.damage_numbers.fonts.font_size, 30.0);
     }
@@ -465,11 +483,35 @@ Health = false
             TomlConfig::<Config>::load_or_create(&path.to_string_lossy(), TEMPLATE, MIGRATION);
         let config = loaded.get();
         let _ = std::fs::remove_file(&path);
-        assert_eq!(report.migrated, Some((4, 5)));
+        assert_eq!(report.migrated, Some((4, 6)));
         assert!(report.unknown.is_empty(), "{:?}", report.unknown);
-        assert!(!config.target.weak_affinity);
-        assert!(!config.target.weak_physical);
+        assert!(!config.target.weakness.affinity);
+        assert!(!config.target.weakness.physical);
         assert!(!config.target.health);
+    }
+
+    /// A version 5 file keeps the choices for the weakness icons under their new section.
+    #[test]
+    fn version_5_weak_keys_move_to_the_weakness_section() {
+        let old = "[General]
+ConfigVersion = 5
+
+[Target]
+WeakPhysical = true
+WeakAffinity = false
+WeakEffects = false
+";
+        let path =
+            std::env::temp_dir().join(format!("journeyhud_migrate5_{}.toml", std::process::id()));
+        std::fs::write(&path, old).unwrap();
+        let (loaded, report) =
+            TomlConfig::<Config>::load_or_create(&path.to_string_lossy(), TEMPLATE, MIGRATION);
+        let config = loaded.get();
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(report.migrated, Some((5, 6)));
+        assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+        let weakness = &config.target.weakness;
+        assert!(weakness.physical && !weakness.affinity && !weakness.statuses);
     }
 
     #[test]

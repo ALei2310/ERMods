@@ -101,7 +101,8 @@ static RUNE_OFFSET_Y: AtomicI32 = AtomicI32::new(20);
 static EFFECTS_TARGET: AtomicBool = AtomicBool::new(true);
 static WEAK_PHYSICAL: AtomicBool = AtomicBool::new(false);
 static WEAK_AFFINITY: AtomicBool = AtomicBool::new(true);
-static WEAK_EFFECTS: AtomicBool = AtomicBool::new(true);
+static WEAK_NEUTRAL: AtomicBool = AtomicBool::new(false);
+static WEAK_STATUSES: AtomicBool = AtomicBool::new(true);
 static EFFECTS_PLAYER: AtomicBool = AtomicBool::new(true);
 static PLAYER_BUILDUP: AtomicBool = AtomicBool::new(true);
 static BUILDUP_WARNING: AtomicBool = AtomicBool::new(true);
@@ -214,9 +215,10 @@ pub fn load(config: &Config) {
     set_rune_offset_x(f64::from(rune.offset_x));
     set_rune_offset_y(f64::from(rune.offset_y));
     set_effects_target(target.effects as u8);
-    set_weak_physical(target.weak_physical as u8);
-    set_weak_affinity(target.weak_affinity as u8);
-    set_weak_effects(target.weak_effects as u8);
+    set_weak_physical(target.weakness.physical as u8);
+    set_weak_affinity(target.weakness.affinity as u8);
+    set_weak_neutral(target.weakness.neutral as u8);
+    set_weak_statuses(target.weakness.statuses as u8);
     set_immune_at(f64::from(target.immune_at));
     set_effects_player(config.player.effect_timer as u8);
     TIMER_STYLE
@@ -283,8 +285,12 @@ pub fn weak_affinity() -> bool {
     WEAK_AFFINITY.load(Ordering::Relaxed)
 }
 
-pub fn weak_effects() -> bool {
-    WEAK_EFFECTS.load(Ordering::Relaxed)
+pub fn weak_neutral() -> bool {
+    WEAK_NEUTRAL.load(Ordering::Relaxed)
+}
+
+pub fn weak_statuses() -> bool {
+    WEAK_STATUSES.load(Ordering::Relaxed)
 }
 
 /// Whether the effects of the player are shown.
@@ -779,8 +785,12 @@ pub fn set_weak_affinity(value: u8) {
     WEAK_AFFINITY.store(value != 0, Ordering::Relaxed);
 }
 
-pub fn set_weak_effects(value: u8) {
-    WEAK_EFFECTS.store(value != 0, Ordering::Relaxed);
+pub fn set_weak_neutral(value: u8) {
+    WEAK_NEUTRAL.store(value != 0, Ordering::Relaxed);
+}
+
+pub fn set_weak_statuses(value: u8) {
+    WEAK_STATUSES.store(value != 0, Ordering::Relaxed);
 }
 
 pub fn set_effects_player(value: u8) {

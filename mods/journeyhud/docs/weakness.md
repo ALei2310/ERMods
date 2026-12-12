@@ -19,7 +19,7 @@ Everything is in the `NpcParam` row of the enemy (`ChrIns.npc_param_id`), read t
 | Field | Meaning |
 |---|---|
 | `neutral/slash/blow/thrust/magic/fire/thunder/dark_damage_cut_rate` (`f32`) | Damage rate: above 1 the enemy takes more, below 1 less. `dark` is holy damage. All eight are shown, in two groups ranked apart: physical (neutral = standard, slash, blow = strike, thrust = pierce) and affinity (magic, fire, thunder, dark). |
-| `resist_poison`, `resist_desease` (scarlet rot), `resist_blood`, `resist_curse` (death blight), `resist_freeze`, `resist_sleep`, `resist_madness` (`u16`) | Buildup needed to trigger the status: the lower, the faster. **999 is immunity** (`Target.ImmuneAt`, 999 by default, so a mod that gives enemies more than 999 can raise it). 0 is a row without that status and is left out. |
+| `resist_poison`, `resist_desease` (scarlet rot), `resist_blood`, `resist_curse` (death blight), `resist_freeze`, `resist_sleep`, `resist_madness` (`u16`) | Buildup needed to trigger the status: the lower, the faster. **999 is immunity** (`Target.ImmuneAt`, 999 by default, so a mod that gives enemies more than 999 can raise it; it also applies to the buildup bars). 0 is a row without that status and is left out. |
 
 The values are read from the params the game has loaded, so a pack that edits `NpcParam` is followed.
 
@@ -44,7 +44,7 @@ enemies (a soldier and a sentinel): every rate and resistance matched.
   status goes last, in a gray copy of its icon made when the icons are uploaded (`Image::grayscale`), at 65%
   opacity. In the panel the time left of a status that has popped is written under its icon, so those effects
   do not get a cell of their own.
-- **Damage types**: weapon affinity icons of the game's weapon screens, one per type that is not neutral:
+- **Damage types**: weapon affinity icons of the game's weapon screens, one per type that is not neutral (with `Target.Weakness.Neutral` the neutral ones follow, without arrows):
   `MENU_FL_40146` magic, `MENU_FL_40148` fire, `MENU_FL_40150` lightning, `MENU_FL_40145` holy, all in sheet
   `SB_MainMenu_02` of the common menu pack. Each has green arrows pointing up for a weakness or red ones pointing
   down for a resistance, made from the game's chevron `MENU_FL_Arrow` (white, turned a quarter and tinted).
@@ -55,7 +55,7 @@ enemies (a soldier and a sentinel): every rate and resistance matched.
   the bar and the statuses with their times on the right end, then its other effects. That part follows the
   screen only, not `Target.Scale`, like the game's bar.
 - The icons are 0.8 times the effect icons and each takes 0.9 of an effect cell; the buildup bars' icons have
-  the same size. Keys `Target.WeakPhysical` (off by default), `Target.WeakAffinity` and `Target.WeakEffects` turn the groups on and off; the physical and affinity icons share one row, physical first.
+  the same size. Keys `Target.Weakness.Physical` (off by default), `Target.Weakness.Affinity`, `Target.Weakness.Neutral` (off by default) and `Target.Weakness.Statuses` turn the groups on and off; the physical and affinity icons share one row, physical first.
 
 ## Where the icons were found
 

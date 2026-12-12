@@ -549,7 +549,7 @@ fn draw_target(ui: &Ui, target: &Target, [trail, poise_trail]: [&Trail; 2], layo
     // A boss's weakness hangs from its own bar (`draw_boss`). In the panel the statuses it can suffer
     // carry the time of the ones that have popped, so those effects get no cells of their own.
     let weakness = target.weakness.as_ref().filter(|_| boss.is_none());
-    let merged = weakness.filter(|_| settings::weak_effects());
+    let merged = weakness.filter(|_| settings::weak_statuses());
     let effects = match merged {
         Some(weakness) => Cow::Owned(without_weak_statuses(&target.effects, weakness)),
         None => Cow::Borrowed(target.effects.as_slice()),
@@ -627,7 +627,7 @@ fn draw_weakness(
 ) -> f32 {
     let s = layout.s;
     let mut row = WeaknessRow::new(right, top, false, right - left, s);
-    if settings::weak_effects() && !weakness.statuses.is_empty() {
+    if settings::weak_statuses() && !weakness.statuses.is_empty() {
         row.top += draw_status_row(ui, draw, weakness, timed, &row, layout);
     }
     if damage_shown(weakness).next().is_some() {
@@ -769,11 +769,13 @@ fn draw_level_arrows(
     }
 }
 
-/// The damage types of `weakness` whose rows are on: physical first.
+/// The damage types of `weakness` whose rows are on: physical first; the neutral ones only when
+/// `Weakness.Neutral` is on.
 fn damage_shown(weakness: &Weakness) -> impl Iterator<Item = &(Damage, i8)> {
     let physical = if settings::weak_physical() { weakness.physical.as_slice() } else { &[] };
     let affinity = if settings::weak_affinity() { weakness.affinity.as_slice() } else { &[] };
-    physical.iter().chain(affinity)
+    let neutral = settings::weak_neutral();
+    physical.iter().chain(affinity).filter(move |&&(_, level)| level != 0 || neutral)
 }
 
 fn damage_icon(damage: Damage) -> Icon {
@@ -961,7 +963,7 @@ fn draw_boss(ui: &Ui, boss: &Boss, trail: &Trail, layout: &Layout) {
             let row = WeaknessRow::new(left, row_top, true, room, s);
             draw_damage_row(&draw, weakness, &row, layout);
         }
-        if settings::weak_effects() && !weakness.statuses.is_empty() {
+        if settings::weak_statuses() && !weakness.statuses.is_empty() {
             let row = WeaknessRow::new(right, row_top, false, room, s);
             draw_status_row(ui, &draw, weakness, &boss.effects, &row, layout);
             effects_right -= status_icons(weakness, &row, layout).len() as f32 * row.cell;

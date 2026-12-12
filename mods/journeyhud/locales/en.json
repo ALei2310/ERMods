@@ -30,7 +30,11 @@
     "label": "Weak to affinity",
     "help": "Show which of magic, fire, lightning and holy the target is weak to (green arrows) or resists (red arrows)."
   },
-  "weak_effects": {
+  "weak_neutral": {
+    "label": "Show neutral damage",
+    "help": "Also show the damage types the target takes normally from, without arrows."
+  },
+  "weak_statuses": {
     "label": "Weak to effects",
     "help": "Show the statuses that build up fastest on the target; the ones it is immune to are faded."
   },
