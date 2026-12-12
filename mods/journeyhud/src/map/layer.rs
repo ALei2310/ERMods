@@ -53,12 +53,6 @@ pub enum Icon {
     DamageFire,
     DamageLightning,
     DamageHoly,
-    /// The affinity icons for the physical types: standard, slash (keen), strike (heavy) and pierce
-    /// (quality); the game has no icon of its own for them.
-    DamageStandard,
-    DamageSlash,
-    DamageStrike,
-    DamagePierce,
     /// A white chevron pointing left, tinted and turned for the arrows of a damage icon.
     Arrow,
     /// The buildup icons without colour, for the statuses an enemy is immune to.
@@ -104,7 +98,7 @@ impl Icon {
 }
 
 /// The icons read from the game's sprites, and with the gray copies of the buildup ones all of them.
-const SPRITE_COUNT: usize = 24;
+const SPRITE_COUNT: usize = 20;
 const STATUS_COUNT: usize = 7;
 const ICON_COUNT: usize = SPRITE_COUNT + STATUS_COUNT;
 /// The icons from this one on (the buildup ones) are trimmed to their art.
@@ -131,10 +125,6 @@ const ICON_SPRITES: [SpriteRef; SPRITE_COUNT] = [
     SpriteRef { sheet: "SB_MainMenu_02", name: "MENU_FL_40148" },
     SpriteRef { sheet: "SB_MainMenu_02", name: "MENU_FL_40150" },
     SpriteRef { sheet: "SB_MainMenu_02", name: "MENU_FL_40145" },
-    SpriteRef { sheet: "SB_MainMenu_02", name: "MENU_FL_40141" },
-    SpriteRef { sheet: "SB_MainMenu_02", name: "MENU_FL_40143" },
-    SpriteRef { sheet: "SB_MainMenu_02", name: "MENU_FL_40142" },
-    SpriteRef { sheet: "SB_MainMenu_02", name: "MENU_FL_40144" },
     SpriteRef { sheet: "SB_MainMenu_02", name: "MENU_FL_Arrow" },
 ];
 

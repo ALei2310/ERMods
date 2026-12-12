@@ -283,3 +283,5 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 The world map, the map icons and the bar textures are the game's. The map and icons are read
 from the player's own installation while the game runs and nothing of them is shipped. The six
 bar and frame textures in assets/ were taken from the game's HUD and are embedded in the DLL.
+The four physical damage icons (assets/Damage_*.png) are the game's weapon art in a stat icon
+frame, taken from a fan wiki, and are embedded in the DLL too.

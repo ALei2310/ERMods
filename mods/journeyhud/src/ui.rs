@@ -715,7 +715,7 @@ fn draw_damage_row(
 ) {
     let shown = damage_shown(weakness).take(row.per_row).count();
     for (i, &(damage, level)) in damage_shown(weakness).take(row.per_row).enumerate() {
-        let Some(icon) = layout.icons.and_then(|map| map.icon(damage_icon(damage))) else {
+        let Some(icon) = damage_icon(damage, layout) else {
             continue;
         };
         // A row that grows to the left keeps the first type leftmost, as a row from the left does.
@@ -778,16 +778,23 @@ fn damage_shown(weakness: &Weakness) -> impl Iterator<Item = &(Damage, i8)> {
     physical.iter().chain(affinity).filter(move |&&(_, level)| level != 0 || neutral)
 }
 
-fn damage_icon(damage: Damage) -> Icon {
+/// The icon of a damage type: the embedded ones for the physical types, the game's affinity icons
+/// for the others; `None` while it is not uploaded.
+fn damage_icon(damage: Damage, layout: &Layout) -> Option<IconTexture> {
+    let physical = |n: usize| {
+        let texture = layout.textures?.physical[n];
+        Some(IconTexture { texture, size: textures::PHYSICAL_SIZE })
+    };
+    let affinity = |icon: Icon| layout.icons.and_then(|map| map.icon(icon));
     match damage {
-        Damage::Standard => Icon::DamageStandard,
-        Damage::Slash => Icon::DamageSlash,
-        Damage::Strike => Icon::DamageStrike,
-        Damage::Pierce => Icon::DamagePierce,
-        Damage::Magic => Icon::DamageMagic,
-        Damage::Fire => Icon::DamageFire,
-        Damage::Lightning => Icon::DamageLightning,
-        Damage::Holy => Icon::DamageHoly,
+        Damage::Standard => physical(0),
+        Damage::Slash => physical(1),
+        Damage::Strike => physical(2),
+        Damage::Pierce => physical(3),
+        Damage::Magic => affinity(Icon::DamageMagic),
+        Damage::Fire => affinity(Icon::DamageFire),
+        Damage::Lightning => affinity(Icon::DamageLightning),
+        Damage::Holy => affinity(Icon::DamageHoly),
     }
 }
 

@@ -44,8 +44,10 @@ enemies (a soldier and a sentinel): every rate and resistance matched.
   status goes last, in a gray copy of its icon made when the icons are uploaded (`Image::grayscale`), at 65%
   opacity. In the panel the time left of a status that has popped is written under its icon, so those effects
   do not get a cell of their own.
-- **Damage types**: weapon affinity icons of the game's weapon screens, one per type that is not neutral (with `Target.Weakness.Neutral` the neutral ones follow, without arrows):
-  `MENU_FL_40146` magic, `MENU_FL_40148` fire, `MENU_FL_40150` lightning, `MENU_FL_40145` holy, all in sheet
+- **Damage types**: one icon per type that is not neutral (with `Target.Weakness.Neutral` the neutral ones follow, without arrows). The
+  physical types use four images embedded in the DLL (`assets/Damage_Standard.png`, `Damage_Slash.png`,
+  `Damage_Strike.png`, `Damage_Pierce.png`: an axe, a claw, a spiked mace and a spear in a gray stone frame, 74x74 like
+  the game's icons). The others use weapon affinity icons of the game's weapon screens: `MENU_FL_40146` magic, `MENU_FL_40148` fire, `MENU_FL_40150` lightning, `MENU_FL_40145` holy, all in sheet
   `SB_MainMenu_02` of the common menu pack. Each has green arrows pointing up for a weakness or red ones pointing
   down for a resistance, made from the game's chevron `MENU_FL_Arrow` (white, turned a quarter and tinted).
   The distinct rates on a side are ranked by their distance from 1 and the nearest gets one arrow, the next two,
@@ -59,9 +61,11 @@ enemies (a soldier and a sentinel): every rate and resistance matched.
 
 ## Where the icons were found
 
-- The game has no icon for slash, strike and pierce. The physical types borrow the affinity icons: standard is
-  standard, slash is keen, strike is heavy and pierce is quality. The match is by look only and is one line each in
-  `ICON_SPRITES` (`map/layer.rs`).
+- None of the 4097 sprites of the common menu pack is an icon for slash, strike and pierce: the only 74x74 ones are
+  the affinity icons below. The physical types first borrowed the affinity icons (standard, keen, heavy and quality),
+  which were hard to tell apart at this size; they now use the four images in `assets/`, taken from a fan wiki's
+  stat icons (the defense ones, in a gray frame; the attack ones have a red frame). Where those come from in the game
+  is not known.
 
 - The affinity icons are `MENU_FL_40141` to `MENU_FL_40151`, `40172` and `40173` of `SB_MainMenu_02` (74x74):
   standard, heavy, keen, quality, sacred, magic, cold, fire, lightning, a spiked orb, poison, blood. The names

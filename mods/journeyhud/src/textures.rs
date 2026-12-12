@@ -15,6 +15,12 @@ const WAKU_LEFT: &[u8] = include_bytes!("../assets/BarWakuL.png");
 const DECO: &[u8] = include_bytes!("../assets/BarDeco.png");
 const DECO_LEFT: &[u8] = include_bytes!("../assets/BarDecoL.png");
 const CRIT: &[u8] = include_bytes!("../assets/Crit.png");
+const PHYSICAL: [&[u8]; 4] = [
+    include_bytes!("../assets/Damage_Standard.png"),
+    include_bytes!("../assets/Damage_Slash.png"),
+    include_bytes!("../assets/Damage_Strike.png"),
+    include_bytes!("../assets/Damage_Pierce.png"),
+];
 
 /// Rows of `Bar.png` / `BarBG.png` that are visible (of 26, the rest is
 /// transparent padding), used to size the other textures against the bar.
@@ -54,6 +60,9 @@ pub const DECO_ART_END: f32 = 2928.0;
 pub const DECO_LEFT_SIZE: [f32; 2] = [46.0, 38.0];
 pub const DECO_ART: [f32; 4] = [4.0, 42.0, 3.0, 33.0];
 
+/// `Damage_*.png`: the icons of the physical damage types, 74x74 like the game's affinity icons.
+pub const PHYSICAL_SIZE: [f32; 2] = [74.0, 74.0];
+
 pub struct Textures {
     pub bar: TextureId,
     pub background: TextureId,
@@ -66,6 +75,8 @@ pub struct Textures {
     pub deco_left: TextureId,
     /// The mark of a critical hit and of a burst of buildup, white to be tinted (`damage/numbers.rs`).
     pub crit: TextureId,
+    /// Standard, slash, strike and pierce (`Damage_*.png`).
+    pub physical: [TextureId; 4],
 }
 
 pub fn load(ctx: &mut dyn RenderContext) -> Result<Textures, String> {
@@ -84,6 +95,12 @@ pub fn load(ctx: &mut dyn RenderContext) -> Result<Textures, String> {
         deco: upload("BarDeco", DECO)?,
         deco_left: upload("BarDecoL", DECO_LEFT)?,
         crit: upload("Crit", CRIT)?,
+        physical: [
+            upload("Damage_Standard", PHYSICAL[0])?,
+            upload("Damage_Slash", PHYSICAL[1])?,
+            upload("Damage_Strike", PHYSICAL[2])?,
+            upload("Damage_Pierce", PHYSICAL[3])?,
+        ],
     })
 }
 
@@ -122,6 +139,10 @@ mod tests {
             (DECO, (2938, 25)),
             (DECO_LEFT, (46, 38)),
             (CRIT, (256, 256)),
+            (PHYSICAL[0], (74, 74)),
+            (PHYSICAL[1], (74, 74)),
+            (PHYSICAL[2], (74, 74)),
+            (PHYSICAL[3], (74, 74)),
         ] {
             let (pixels, w, h) = decode(png).unwrap();
             assert_eq!((w, h), size);
