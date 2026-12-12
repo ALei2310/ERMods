@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-12
+
 - Added options to lock on to co-op partners and to any team.
 - Added a setting for the resistance from which a status counts as immune.
 - Added an option to show neutral damage types in the weaknesses.
