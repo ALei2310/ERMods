@@ -116,12 +116,12 @@ pub struct Snapshot {
     pub target: Option<[f32; 2]>,
 }
 
-/// Whether the game is in normal play (no menu changing the HUD, no fade), and when that was
-/// read. The overlay's target panel follows it even when the minimap is off.
+/// Whether the game is in normal play (no menu changing the HUD, no fade, no cutscene), and when
+/// that was read. The overlay's target panel follows it even when the minimap is off.
 static PLAY: Mutex<Option<(bool, Instant)>> = Mutex::new(None);
 
-/// True while the game is in normal play; false in a menu, on a loading screen or a fade, or when
-/// it was not read lately.
+/// True while the game is in normal play; false in a menu, on a loading screen or a fade, in a
+/// cutscene, or when it was not read lately.
 pub fn in_control() -> bool {
     let Ok(guard) = PLAY.lock() else { return false };
     guard.is_some_and(|(play, at)| play && at.elapsed() < STALE_AFTER)
@@ -157,7 +157,17 @@ fn play_state() -> Option<bool> {
     });
     // SAFETY: the accessor returns `Err` while the singleton does not exist.
     let hud = unsafe { CSFeManImp::instance() }.ok()?;
-    Some(hud.hud_state == CSFeManHudState::Default && fade < 0.05)
+    Some(hud.hud_state == CSFeManHudState::Default && fade < 0.05 && !in_cutscene())
+}
+
+/// Both bytes of the menu manager's `unk18` are 0 for the length of a cutscene (the HUD hiding
+/// itself when idle does not touch them), and 1 otherwise.
+fn in_cutscene() -> bool {
+    // SAFETY: the accessor returns `Err` while the singleton does not exist; the offset is inside the object.
+    unsafe { CSMenuManImp::instance() }.is_ok_and(|menu| unsafe {
+        let base = std::ptr::from_ref(menu).cast::<u8>();
+        *base.add(0x18) == 0 && *base.add(0x19) == 0
+    })
 }
 
 fn read(target: Option<[f32; 2]>) -> Option<Snapshot> {
@@ -174,13 +184,6 @@ fn read(target: Option<[f32; 2]>) -> Option<Snapshot> {
     // SAFETY: the accessor returns `Err` while the singleton does not exist.
     let fe = unsafe { CSFeManImp::instance() }.ok();
     let hud_visible = fe.as_ref().is_none_or(|fe| fe.hud_state == CSFeManHudState::Default);
-    // Both bytes of the menu manager's `unk18` are 0 for the length of a cutscene (the HUD hiding
-    // itself when idle does not touch them), and 1 otherwise.
-    // SAFETY: the accessor returns `Err` while the singleton does not exist; the offset is inside the object.
-    let in_cutscene = unsafe { CSMenuManImp::instance() }.is_ok_and(|menu| unsafe {
-        let base = std::ptr::from_ref(menu).cast::<u8>();
-        *base.add(0x18) == 0 && *base.add(0x19) == 0
-    });
     // A boss health bar is on screen while one of its slots names a character.
     let boss_fight = fe.is_some_and(|fe| {
         fe.boss_health_displays.iter().any(|boss| !boss.field_ins_handle.is_empty())
@@ -281,7 +284,7 @@ fn read(target: Option<[f32; 2]>) -> Option<Snapshot> {
         camera_forward: [view.2.0, view.2.2],
         fade,
         hud_visible,
-        in_cutscene,
+        in_cutscene: in_cutscene(),
         boss_fight,
         in_cave,
         at_roundtable,

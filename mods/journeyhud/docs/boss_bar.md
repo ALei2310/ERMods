@@ -58,7 +58,7 @@ to check.
    (`layout_drag.md`). A bar that was dragged stays put, like the normal one.
 5. Several bosses: draw the one that is locked; with no lock, entry 0 only. Stacking the others needs their
    posture read by handle (the same `chr_by_handle`), cheap, but skip it first.
-6. Hide with the game's boss bar: `hud_visible` (HUD hidden in cutscenes or by the player) and the boss slot
+6. Hide with the game's boss bar: `hud_visible` (HUD changed by a menu), cutscenes and the boss slot
    going empty (death, phase change) already drive `radar::in_control` / `boss_fight`.
 
 ## To measure or try in game

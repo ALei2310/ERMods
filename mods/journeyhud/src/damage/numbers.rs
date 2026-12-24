@@ -4,7 +4,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
-use eldenring::cs::{CSCam, CSCamera, CSMenuManImp, ChrIns, FieldInsHandle, WorldChrMan};
+use eldenring::cs::{CSCam, CSCamera, ChrIns, FieldInsHandle, WorldChrMan};
 use fromsoftware_shared::FromStatic;
 use hudhook::imgui::{Context, FontId, FontSource, TextureId, Ui};
 use shared::memscan;
@@ -273,15 +273,9 @@ impl Tracker {
     pub fn update(&mut self, events: &[Event], ticks: &[EffectTick]) {
         let now = Instant::now();
         let player = shared::player::main_player_chr_ins_ptr().map_or(0, |p| p as usize);
-        // SAFETY: singleton access fails while the menu manager is absent.
-        let cutscene = unsafe { CSMenuManImp::instance() }.is_ok_and(|menu| {
-            let base = std::ptr::from_ref(menu) as usize;
-            memscan::read_safe::<[u8; 2]>(base + 0x18) == Some([0, 0])
-        });
         let camera = Camera::read();
         let active = settings::damage_numbers()
             && player != 0
-            && !cutscene
             && crate::radar::in_control()
             && camera.is_some();
         let changed =

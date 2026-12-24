@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Fixed the target panel and boss bars showing during cutscenes.
+
 ## [1.10.0] - 2026-12-12
 
 - Added options to lock on to co-op partners and to any team.
