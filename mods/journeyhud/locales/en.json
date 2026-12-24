@@ -36,7 +36,11 @@
   },
   "weak_statuses": {
     "label": "Weak to effects",
-    "help": "Show the statuses that build up fastest on the target; the ones it is immune to are faded."
+    "help": "Show the statuses that build up fastest on the target."
+  },
+  "weak_immune": {
+    "label": "Show immune effects",
+    "help": "Also show the statuses the target is immune to, in gray."
   },
   "damage_numbers": {
     "label": "Damage numbers",

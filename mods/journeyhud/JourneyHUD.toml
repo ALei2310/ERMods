@@ -49,7 +49,8 @@ BossBar = true          # Move the boss health bars down, with posture and effec
 Physical = false        # Standard, slash, strike and pierce damage.
 Affinity = true         # Magic, fire, lightning and holy damage.
 Neutral = false         # Also the damage types it takes normally from.
-Statuses = true         # Poison, rot, bleed and the other statuses, easiest first; immune ones are gray.
+Statuses = true         # Poison, rot, bleed and the other statuses, easiest first.
+Immune = true           # Also the statuses it is immune to, in gray.
 
 
 [Player]

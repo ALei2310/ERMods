@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Added an option to hide the statuses an enemy is immune to.
 - Fixed the target panel and boss bars showing during cutscenes.
 
 ## [1.10.0] - 2026-12-12

@@ -33,7 +33,8 @@ pub struct Weakness {
     pub physical: Vec<(Damage, i8)>,
     /// The same for magic, fire, lightning and holy.
     pub affinity: Vec<(Damage, i8)>,
-    /// `(index into target::BUILDUP, immune)`: the fastest to build up first, the immune last.
+    /// `(index into target::BUILDUP, immune)`: the fastest to build up first, the immune last
+    /// (left out when `Target.Weakness.Immune` is off).
     pub statuses: Vec<(usize, bool)>,
 }
 
@@ -84,6 +85,18 @@ pub fn read(npc_param_id: i32) -> Option<Weakness> {
     // SAFETY: the accessor returns `Err` while the singleton does not exist.
     let repo = unsafe { SoloParamRepository::instance() }.ok()?;
     let row = repo.get::<NpcParam>(u32::try_from(npc_param_id).ok()?)?;
+    let mut statuses = rank_statuses([
+        row.resist_poison(),
+        row.resist_desease(),
+        row.resist_blood(),
+        row.resist_curse(),
+        row.resist_freeze(),
+        row.resist_sleep(),
+        row.resist_madness(),
+    ]);
+    if !settings::weak_immune() {
+        statuses.retain(|&(_, immune)| !immune);
+    }
     Some(Weakness {
         physical: pick_damage(
             &PHYSICAL,
@@ -103,15 +116,7 @@ pub fn read(npc_param_id: i32) -> Option<Weakness> {
                 row.dark_damage_cut_rate(),
             ],
         ),
-        statuses: rank_statuses([
-            row.resist_poison(),
-            row.resist_desease(),
-            row.resist_blood(),
-            row.resist_curse(),
-            row.resist_freeze(),
-            row.resist_sleep(),
-            row.resist_madness(),
-        ]),
+        statuses,
     })
 }
 

@@ -101,6 +101,11 @@ static WEAK_STATUSES: Setting = Setting {
     format: menu::format_bool,
     apply: Some(settings::set_weak_statuses),
 };
+static WEAK_IMMUNE: Setting = Setting {
+    key: "Target.Weakness.Immune",
+    format: menu::format_bool,
+    apply: Some(settings::set_weak_immune),
+};
 static DAMAGE_NUMBERS: Setting = Setting {
     key: "DamageNumbers.Enabled",
     format: menu::format_bool,
@@ -446,6 +451,9 @@ fn build(b: &mut MenuBuilder) -> Result<(), String> {
     })?;
     b.toggle(target, &t("weak_statuses.label"), &t("weak_statuses.help"), &WEAK_STATUSES, || {
         config::get().target.weakness.statuses as u8
+    })?;
+    b.toggle(target, &t("weak_immune.label"), &t("weak_immune.help"), &WEAK_IMMUNE, || {
+        config::get().target.weakness.immune as u8
     })?;
     b.number(target, &t("immune_at.label"), &t("immune_at.help"), &IMMUNE_AT, || {
         f64::from(config::get().target.immune_at)
@@ -846,6 +854,7 @@ mod tests {
             &WEAK_AFFINITY,
             &WEAK_NEUTRAL,
             &WEAK_STATUSES,
+            &WEAK_IMMUNE,
             &LOCK_SPIRITS,
             &LOCK_FRIENDLY_NPCS,
             &LOCK_HOSTILE_NPCS,

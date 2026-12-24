@@ -42,8 +42,8 @@ enemies (a soldier and a sentinel): every rate and resistance matched.
 
 - **Statuses**: the game's buildup icons (`MENU_RE_*`), fastest first from the edge the row starts at. An immune
   status goes last, in a gray copy of its icon made when the icons are uploaded (`Image::grayscale`), at 65%
-  opacity. In the panel the time left of a status that has popped is written under its icon, so those effects
-  do not get a cell of their own.
+  opacity; `Target.Weakness.Immune = false` leaves them out. In the panel the time left of a status that
+  has popped is written under its icon, so those effects do not get a cell of their own.
 - **Damage types**: one icon per type that is not neutral (with `Target.Weakness.Neutral` the neutral ones follow, without arrows). The
   physical types use four images embedded in the DLL (`assets/Damage_Standard.png`, `Damage_Slash.png`,
   `Damage_Strike.png`, `Damage_Pierce.png`: an axe, a claw, a spiked mace and a spear in a gray stone frame, 74x74 like
@@ -57,7 +57,7 @@ enemies (a soldier and a sentinel): every rate and resistance matched.
   the bar and the statuses with their times on the right end, then its other effects. That part follows the
   screen only, not `Target.Scale`, like the game's bar.
 - The icons are 0.8 times the effect icons and each takes 0.9 of an effect cell; the buildup bars' icons have
-  the same size. Keys `Target.Weakness.Physical` (off by default), `Target.Weakness.Affinity`, `Target.Weakness.Neutral` (off by default) and `Target.Weakness.Statuses` turn the groups on and off; the physical and affinity icons share one row, physical first.
+  the same size. Keys `Target.Weakness.Physical` (off by default), `Target.Weakness.Affinity`, `Target.Weakness.Neutral` (off by default), `Target.Weakness.Statuses` and `Target.Weakness.Immune` turn the groups on and off; the physical and affinity icons share one row, physical first.
 
 ## Where the icons were found
 
@@ -95,7 +95,8 @@ enemies (a soldier and a sentinel): every rate and resistance matched.
 - **Showing only the best types** (the highest rate plus any from 1.2): left out of the picture the types an
   enemy resists, which the player also wants to know. Replaced by weaknesses and resistances with arrows.
 - **Hiding death blight and madness when immune**: the row differed from the one a third-party overlay shows
-  for the same enemy and hid information. With the gray icons all immune statuses are shown.
+  for the same enemy and hid information. With the gray icons all immune statuses are shown,
+  unless the player turns them off.
 
 ## Open risks
 

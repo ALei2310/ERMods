@@ -201,6 +201,7 @@ pub struct Weakness {
     pub affinity: bool,
     pub neutral: bool,
     pub statuses: bool,
+    pub immune: bool,
 }
 
 #[derive(Deserialize, Serialize, Default, Debug, Clone, PartialEq)]

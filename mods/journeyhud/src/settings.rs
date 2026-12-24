@@ -103,6 +103,7 @@ static WEAK_PHYSICAL: AtomicBool = AtomicBool::new(false);
 static WEAK_AFFINITY: AtomicBool = AtomicBool::new(true);
 static WEAK_NEUTRAL: AtomicBool = AtomicBool::new(false);
 static WEAK_STATUSES: AtomicBool = AtomicBool::new(true);
+static WEAK_IMMUNE: AtomicBool = AtomicBool::new(true);
 static EFFECTS_PLAYER: AtomicBool = AtomicBool::new(true);
 static PLAYER_BUILDUP: AtomicBool = AtomicBool::new(true);
 static BUILDUP_WARNING: AtomicBool = AtomicBool::new(true);
@@ -219,6 +220,7 @@ pub fn load(config: &Config) {
     set_weak_affinity(target.weakness.affinity as u8);
     set_weak_neutral(target.weakness.neutral as u8);
     set_weak_statuses(target.weakness.statuses as u8);
+    set_weak_immune(target.weakness.immune as u8);
     set_immune_at(f64::from(target.immune_at));
     set_effects_player(config.player.effect_timer as u8);
     TIMER_STYLE
@@ -291,6 +293,10 @@ pub fn weak_neutral() -> bool {
 
 pub fn weak_statuses() -> bool {
     WEAK_STATUSES.load(Ordering::Relaxed)
+}
+
+pub fn weak_immune() -> bool {
+    WEAK_IMMUNE.load(Ordering::Relaxed)
 }
 
 /// Whether the effects of the player are shown.
@@ -791,6 +797,10 @@ pub fn set_weak_neutral(value: u8) {
 
 pub fn set_weak_statuses(value: u8) {
     WEAK_STATUSES.store(value != 0, Ordering::Relaxed);
+}
+
+pub fn set_weak_immune(value: u8) {
+    WEAK_IMMUNE.store(value != 0, Ordering::Relaxed);
 }
 
 pub fn set_effects_player(value: u8) {
